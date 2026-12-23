@@ -33,13 +33,8 @@ export function AboutSpecsCard() {
           <dt className="text-[13px] font-semibold uppercase tracking-[0.03em] text-zinc-700 dark:text-zinc-200/90">
             {t("educationLabel")}
           </dt>
+          <dd className="text-zinc-700 dark:text-zinc-100/95">{t("educationBachelor")}</dd>
           <dd className="text-zinc-700 dark:text-zinc-100/95">{t("education")}</dd>
-        </div>
-        <div>
-          <dt className="text-[13px] font-semibold uppercase tracking-[0.03em] text-zinc-700 dark:text-zinc-200/90">
-            {t("currentEducationLabel")}
-          </dt>
-          <dd className="text-zinc-700 dark:text-zinc-100/95">{t("currentEducation")}</dd>
         </div>
       </dl>
     </>

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { AboutSection } from "@/components/AboutSection";
@@ -20,6 +20,7 @@ import { ExperienceSection } from "@/components/ExperienceSection";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ProjectCarousel } from "@/components/ProjectCarousel";
 import { ProjectsStack } from "@/components/ProjectsStack";
+import { FeaturedProjects } from "@/components/FeaturedProjects";
 import { HomeBentoStack } from "@/components/HomeBentoStack";
 import { SideNav } from "@/components/SideNav";
 import { StarField } from "@/components/StarField";
@@ -38,7 +39,10 @@ export function PortfolioPage() {
 
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
-  const { view, navigateTo } = useViewNavigation(!!reduceMotion, panelRef);
+  const { view, projectId, navigateTo, onProjectChange } = useViewNavigation(
+    !!reduceMotion,
+    panelRef,
+  );
 
   const goHome = (e: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -55,6 +59,11 @@ export function PortfolioPage() {
     navigateTo("home");
   };
   const isProjects = view === "projects";
+  /** An open project needs the height, so the name steps back to a smaller size. */
+  const compactHeader = isProjects && projectId !== null;
+  const headerTransition = {
+    layout: { duration: reduceMotion ? 0 : 0.46, ease: [0.22, 1, 0.36, 1] as const },
+  };
 
   return (
     <div
@@ -99,7 +108,7 @@ export function PortfolioPage() {
         }
       >
         <section
-          className="flex min-h-0 flex-col items-center justify-center px-6 py-18 sm:py-9 md:py-10"
+          className={`flex min-h-0 flex-col items-center justify-center px-6 ${compactHeader ? "pb-5 pt-14 md:pb-2 md:pt-4" : "py-18 sm:py-9 md:py-10"}`}
           aria-label="Introduction"
         >
           <a
@@ -107,8 +116,11 @@ export function PortfolioPage() {
             onClick={goHome}
             className="group block text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50 dark:focus-visible:ring-zinc-500 dark:focus-visible:ring-offset-[#05071a]"
           >
-            <h1
-              className={`font-bento-serif ${fontDisplay.className} text-center text-3xl font-bold leading-[1.05] tracking-tight transition-opacity group-hover:opacity-90 sm:text-4xl md:text-5xl lg:text-6xl`}
+            <motion.h1
+              layout
+              layoutDependency={compactHeader}
+              transition={headerTransition}
+              className={`font-bento-serif ${fontDisplay.className} text-center text-3xl font-bold leading-[1.05] tracking-tight transition-opacity group-hover:opacity-90 ${compactHeader ? "" : "sm:text-4xl md:text-5xl lg:text-6xl"}`}
             >
               {SITE.name.split(" ").map((word, i) => (
                 <Fragment key={word}>
@@ -121,12 +133,15 @@ export function PortfolioPage() {
                   </span>
                 </Fragment>
               ))}
-            </h1>
-            <h2
-              className={`intro-headline ${fontSans.className} mt-1.5 text-center text-xs font-normal text-zinc-600 dark:text-zinc-400 sm:text-sm md:text-base`}
+            </motion.h1>
+            <motion.h2
+              layout="position"
+              layoutDependency={compactHeader}
+              transition={headerTransition}
+              className={`intro-headline ${fontSans.className} text-center text-xs font-normal text-zinc-600 dark:text-zinc-400 ${compactHeader ? "mt-0.5" : "mt-1.5 sm:text-sm md:text-base"}`}
             >
               {tHero("headline")}
-            </h2>
+            </motion.h2>
           </a>
         </section>
 
@@ -150,7 +165,11 @@ export function PortfolioPage() {
                   role="region"
                   aria-label={tProjects("title")}
                 >
-                  <ProjectsStack reduceMotion={!!reduceMotion} />
+                  <ProjectsStack
+                    reduceMotion={!!reduceMotion}
+                    projectId={projectId}
+                    onProjectChange={onProjectChange}
+                  />
                 </div>
               </ViewPanel>
             ) : null}
@@ -252,6 +271,7 @@ export function PortfolioPage() {
                       </div>
                     </Block>
                   </div>
+                  <FeaturedProjects reduceMotion={!!reduceMotion} />
                 </Container>
               </div>
             ) : null}

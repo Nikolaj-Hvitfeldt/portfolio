@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Spotlight } from "@/components/Spotlight";
 
 type BlockProps = {
   children: ReactNode;
@@ -34,6 +35,7 @@ export function Block({
         className={`${surface} surface-glass-hover block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 motion-reduce:transition-none sm:p-6 dark:focus-visible:ring-zinc-500${extra}`}
       >
         {children}
+        <Spotlight />
       </button>
     );
   }

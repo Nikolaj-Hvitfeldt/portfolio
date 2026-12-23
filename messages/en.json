@@ -20,13 +20,12 @@
     "techStackTitle": "Tech Stack",
     "educationLabel": "Education",
     "education": "AP Degree in Computer Science",
-    "currentEducationLabel": "Current Education",
-    "currentEducation": "Bachelor's Degree in Web Development",
+    "educationBachelor": "Bachelor's Degree in Web Development",
     "languagesLabel": "Languages",
     "languages": "Danish (Native), English (Fluent)",
     "locationLabel": "Location",
     "aboutP1": "I’m a developer based in Aarhus, Denmark with a background in computer science and a strong interest in building well-structured web applications. I enjoy working across the stack, but especially crafting responsive and maintainable frontends with React and TypeScript.",
-    "aboutP2": "My journey into development started during my study for an AP Degree in Computer Science, where I focused heavily on backend development, APIs, and software architecture. Since then I’ve continued building projects and exploring modern web technologies while studying for a Bachelor’s degree in Web Development.",
+    "aboutP2": "My journey into development started during my study for an AP Degree in Computer Science, where I focused heavily on backend development, APIs, and software architecture. I then completed a Bachelor’s degree in Web Development, with an internship at OPARKO along the way, and I keep building projects with modern web technologies.",
     "aboutP3": "I enjoy turning ideas into working products, learning new technologies, and solving real problems through code. When I’m not coding, you’ll probably find me gaming, watching football, or learning new songs on my guitar.",
     "techStack": {
       "coreFrontend": "Frontend",
@@ -41,7 +40,8 @@
     "subtitle": "Personal projects I've been working on.",
     "view": "View",
     "source": "Source",
-    "wip": "WIP"
+    "wip": "WIP",
+    "featured": "Featured projects"
   },
   "Contact": {
     "title": "Contact",
@@ -49,12 +49,14 @@
     "fastest": "The fastest way to reach me is by email.",
     "valueTitle": "If you want to get in touch",
     "valueLead": "I enjoy shipping thoughtful web interfaces, tightening performance, and working across the stack when a feature needs it. If something here resonates with how you build products, I'd like to hear from you, whether that's a formal role, or a small project where the details matter.",
-    "valueP2": "I am studying web development in Aarhus and building portfolio work alongside coursework. I learn quickly, communicate clearly in English and Danish, and I care about accessibility, maintainable code, and the details users notice even when they cannot name them.",
+    "valueP2": "I have a Bachelor’s degree in Web Development and an AP Degree in Computer Science, and I’m looking for a full-time developer role. I learn quickly, communicate clearly in English and Danish, and I care about accessibility, maintainable code, and the details users notice even when they cannot name them.",
     "valueBullets": [
-      "Internships, junior or graduate roles, or part-time work that leans frontend or fullstack.",
+      "Full-time junior developer roles in frontend, backend or fullstack.",
       "Portfolio feedback, open source, or a concrete problem where you need an extra pair of hands.",
       "When reaching out please include the role, stack, and timeline so I can respond properly."
-    ]
+    ],
+    "copyEmail": "Copy email",
+    "emailCopied": "Copied"
   },
   "WorkExperience": {
     "title": "Work Experience",
@@ -63,7 +65,7 @@
     "timelineTitle": "Career Timeline",
     "entries": {
       "bachelor": {
-        "period": "AUG 2025 — Present",
+        "period": "AUG 2025 — 2026",
         "org": "Erhvervsakademiet, Viby",
         "role": "Bachelor in Web Development",
         "bullets": [
@@ -74,11 +76,13 @@
           "Use of UX/UI principles and accessibility (WCAG) in professional solutions",
           "Development, deployment, and operation of cloud-based web solutions",
           "Implementation and use of CI/CD plus automation of development processes"
-        ],
-        "image": {
-          "src": "/eaa-logo.avif",
-          "alt": "Erhvervsakademiet logo"
-        }
+        ]
+      },
+      "oparko": {
+        "period": "During the bachelor’s degree",
+        "org": "OPARKO",
+        "role": "Intern",
+        "bullets": []
       },
       "hmf": {
         "period": "JAN 2025 — JUL 2025",
@@ -90,11 +94,7 @@
           "Used Azure DevOps for version control and task management",
           "Gained insight into integration between software and embedded hardware in industrial solutions",
           "Solved tasks independently and in close collaboration with the team, with focus on structure and quality"
-        ],
-        "image": {
-          "src": "/hmf-logo.avif",
-          "alt": "HMF Group logo"
-        }
+        ]
       },
       "datamatiker": {
         "period": "2023 — 2025",
@@ -109,11 +109,7 @@
           "Experience with Scrum and Kanban in development processes",
           "Insight into message queues and system integration",
           "Introduction to ML models and AI as part of software development"
-        ],
-        "image": {
-          "src": "/eaa-logo.avif",
-          "alt": "Erhvervsakademiet logo"
-        }
+        ]
       }
     }
   },
@@ -140,7 +136,9 @@
       "expand": "View full screen",
       "close": "Close",
       "previous": "Previous",
-      "nextMedia": "Next"
+      "nextMedia": "Next",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied"
     },
     "amori": {
       "title": "Amori",

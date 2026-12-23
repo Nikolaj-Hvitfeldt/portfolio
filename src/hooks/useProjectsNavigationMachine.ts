@@ -1,19 +1,26 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { getProjectById, PROJECTS } from "@/lib/projects";
+import { getProjectById, PROJECTS, type ProjectId } from "@/lib/projects";
 
 export type NavPhase = "list" | "flipping" | "detail" | "closing";
 export type FlipRect = { x: number; y: number; width: number; height: number };
 
 type Params = {
   reduceMotion: boolean;
+  /** Project to open on right away (deep link). */
+  initialId: ProjectId | null;
 };
 
-export function useProjectsNavigationMachine({ reduceMotion }: Params) {
-  const [navPhase, setNavPhase] = useState<NavPhase>("list");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [showDetailsPanel, setShowDetailsPanel] = useState(false);
+export function useProjectsNavigationMachine({
+  reduceMotion,
+  initialId,
+}: Params) {
+  const [navPhase, setNavPhase] = useState<NavPhase>(
+    initialId ? "detail" : "list",
+  );
+  const [selectedId, setSelectedId] = useState<ProjectId | null>(initialId);
+  const [showDetailsPanel, setShowDetailsPanel] = useState(initialId !== null);
   const [flipFrom, setFlipFrom] = useState<FlipRect | null>(null);
   const [flipTo, setFlipTo] = useState<FlipRect | null>(null);
 
@@ -30,7 +37,7 @@ export function useProjectsNavigationMachine({ reduceMotion }: Params) {
   const showDetail = navPhase !== "list";
 
   const onSelectProject = useCallback(
-    (id: string, sourceEl?: HTMLElement) => {
+    (id: ProjectId, sourceEl?: HTMLElement) => {
       setSelectedId(id);
       if (reduceMotion || !sourceEl) {
         setNavPhase("detail");

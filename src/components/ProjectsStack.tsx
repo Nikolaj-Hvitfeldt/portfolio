@@ -10,6 +10,7 @@ import Image from "next/image";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   type WheelEvent,
@@ -25,7 +26,7 @@ import {
   getDeckNeededHeightPx,
   H_CARD_BLOCK_PX,
 } from "@/lib/projectDeck";
-import { PROJECTS, type Project } from "@/lib/projects";
+import { PROJECTS, type Project, type ProjectId } from "@/lib/projects";
 import { ProjectDetailPanel } from "@/components/projects/ProjectDetailPanel";
 
 function ProjectStackCardContent({
@@ -35,6 +36,7 @@ function ProjectStackCardContent({
   titleClass,
   bodyClass,
   emojiClass,
+  compact,
 }: {
   project: Project;
   title: string;
@@ -42,6 +44,8 @@ function ProjectStackCardContent({
   titleClass: string;
   bodyClass: string;
   emojiClass: string;
+  /** Icon follows the card height, so the card can shrink while it moves. */
+  compact: boolean;
 }) {
   const { iconSrc, icon, iconScale, iconObjectFit, iconTileVariant } = project;
   const fit = iconObjectFit ?? "cover";
@@ -54,7 +58,7 @@ function ProjectStackCardContent({
   const iconBox = (
     <span
       aria-hidden
-      className={`project-stack-icon-tile relative flex h-[7.5rem] w-[7.5rem] shrink-0 items-center justify-center overflow-hidden rounded-2xl sm:h-32 sm:w-32 ${tileSurface} ${fit === "contain" ? "p-2 sm:p-2.5" : ""}`}
+      className={`project-stack-icon-tile relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl ${compact ? "aspect-square h-full max-h-32" : "h-[7.5rem] w-[7.5rem] sm:h-32 sm:w-32"} ${tileSurface} ${fit === "contain" ? "p-2 sm:p-2.5" : ""}`}
     >
       {iconSrc ? (
         <Image
@@ -81,7 +85,11 @@ function ProjectStackCardContent({
   return (
     <div className="flex h-full min-h-0 min-w-0 items-center gap-3.5 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5">
       {iconBox}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center pl-0.5">
+      <div
+        className={`flex min-h-0 min-w-0 flex-1 flex-col justify-center pl-0.5 ${
+          project.stackTheme.textTone === "onLight" ? "" : "pr-[14%] sm:pr-[18%]"
+        }`}
+      >
         <h3 className={titleClass}>{title}</h3>
         <p className={`${bodyClass} mt-1 line-clamp-2 sm:line-clamp-2`}>
           {description}
@@ -95,10 +103,6 @@ const shellBaseClass =
   "project-stack-card block w-full overflow-hidden rounded-xl ring-1 ring-white/15 will-change-transform";
 
 const stackSizeClass = "max-w-[38rem]";
-/** Keep the focused card at the same visual size as in the stack. */
-const heroSizeClass = "max-w-[38rem]";
-const detailHeroMaxClass = "max-w-[38rem]";
-const detailGridMaxClass = "max-w-[38rem]";
 
 function ProjectStackCard({
   project,
@@ -136,11 +140,10 @@ function ProjectStackCard({
 
   const dimStyle = {
     background: stackTheme.gradient,
-    minHeight: H_CARD_BLOCK_PX,
-    height: H_CARD_BLOCK_PX,
+    height: size === "hero" ? "100%" : H_CARD_BLOCK_PX,
   } as const;
 
-  const sizeClass = size === "stack" ? stackSizeClass : heroSizeClass;
+  const sizeClass = size === "stack" ? stackSizeClass : "";
   const interactive = typeof onSelect === "function";
   const showHover =
     interactive && size === "stack" ? "project-stack-card--interactive" : "";
@@ -153,6 +156,7 @@ function ProjectStackCard({
       titleClass={titleClass}
       bodyClass={bodyClass}
       emojiClass={emojiClass}
+      compact={size === "hero"}
     />
   );
 
@@ -281,6 +285,10 @@ function ContactCtaStackCard() {
 
 type ProjectsStackProps = {
   reduceMotion: boolean;
+  /** Open project according to the address bar, or `null` for the list. */
+  projectId: ProjectId | null;
+  /** The visitor opened or closed a project here. */
+  onProjectChange: (id: ProjectId | null) => void;
 };
 
 function DeckScrollRail({ p, n }: { p: number; n: number }) {
@@ -323,7 +331,7 @@ function StackCardLayer({
   index: number;
   y: number;
   zIndex: number;
-  onSelectProject: (id: string, sourceEl?: HTMLElement) => void;
+  onSelectProject: (id: ProjectId, sourceEl?: HTMLElement) => void;
   reduceMotion: boolean;
   siblingExitActive: boolean;
   siblingEnterActive: boolean;
@@ -410,7 +418,7 @@ function ScrolledStack({
   selectedFadeActive,
   hideSelectedInStack,
 }: {
-  onSelectProject: (id: string, sourceEl?: HTMLElement) => void;
+  onSelectProject: (id: ProjectId, sourceEl?: HTMLElement) => void;
   reduceMotion: boolean;
   siblingExitActive: boolean;
   siblingEnterActive: boolean;
@@ -502,7 +510,7 @@ function ProjectDetailView({
   showDetails,
   heroTargetRef,
   showHeroCard,
-  detailsHidden,
+  entering,
 }: {
   project: Project;
   onBack: () => void;
@@ -511,7 +519,7 @@ function ProjectDetailView({
   showDetails: boolean;
   heroTargetRef?: React.RefObject<HTMLDivElement | null>;
   showHeroCard?: boolean;
-  detailsHidden?: boolean;
+  entering?: boolean;
 }) {
   const tProject = useTranslations("Project");
   return (
@@ -523,7 +531,7 @@ function ProjectDetailView({
       showDetails={showDetails}
       heroTargetRef={heroTargetRef}
       showHeroCard={showHeroCard}
-      detailsHidden={detailsHidden}
+      entering={entering}
       heroCard={
         <ProjectStackCard
           project={project}
@@ -534,9 +542,6 @@ function ProjectDetailView({
           reduceMotion={reduceMotion}
         />
       }
-      heroPlaceholderHeightPx={H_CARD_BLOCK_PX}
-      detailHeroMaxClass={detailHeroMaxClass}
-      detailGridMaxClass={detailGridMaxClass}
     />
   );
 }
@@ -551,7 +556,7 @@ function ReducedListStack({
   selectedFadeActive,
   hideSelectedInStack,
 }: {
-  onSelectProject: (id: string, sourceEl?: HTMLElement) => void;
+  onSelectProject: (id: ProjectId, sourceEl?: HTMLElement) => void;
   reduceMotion: boolean;
   siblingExitActive: boolean;
   siblingEnterActive: boolean;
@@ -647,6 +652,8 @@ function ReducedListStack({
 
 export function ProjectsStack({
   reduceMotion: reduceMotionProp,
+  projectId,
+  onProjectChange,
 }: ProjectsStackProps) {
   const reduceMotion = !!reduceMotionProp;
   const tProject = useTranslations("Project");
@@ -668,9 +675,9 @@ export function ProjectsStack({
     hideSelectedInStack,
     showStack,
     showDetail,
-    onSelectProject,
+    onSelectProject: openProject,
     closeToList,
-  } = useProjectsNavigationMachine({ reduceMotion });
+  } = useProjectsNavigationMachine({ reduceMotion, initialId: projectId });
   const heroTargetRef = useRef<HTMLDivElement>(null);
   const backButtonRef = useRef<HTMLButtonElement>(null);
   const forwardingWheelRef = useRef(false);
@@ -736,7 +743,7 @@ export function ProjectsStack({
     }
   }, [navPhase, flipFrom, flipTo, selectedId, setFlipTo]);
 
-  const onBack = useCallback(() => {
+  const closeProject = useCallback(() => {
     if (reduceMotion) {
       closeToList();
       return;
@@ -757,12 +764,41 @@ export function ProjectsStack({
     setNavPhase("closing");
   }, [reduceMotion, selectedId, closeToList, setFlipFrom, setFlipTo, setNavPhase, setShowDetailsPanel]);
 
+  const onSelectProject = useCallback(
+    (id: ProjectId, sourceEl?: HTMLElement) => {
+      openProject(id, sourceEl);
+      onProjectChange(id);
+    },
+    [openProject, onProjectChange],
+  );
+  const onBack = useCallback(() => {
+    closeProject();
+    onProjectChange(null);
+  }, [closeProject, onProjectChange]);
+
+  // Follow the address bar (back/forward, the nav dock). Clicks in here change
+  // both at once, so there is nothing left to do for them.
+  const followAddress = useEffectEvent((id: ProjectId | null) => {
+    const closing = navPhase === "closing";
+    if (id && (id !== selectedId || closing)) {
+      const card =
+        navPhase === "list"
+          ? document.querySelector<HTMLElement>(`[data-project-card-id="${id}"]`)
+          : null;
+      openProject(id, card ?? undefined);
+    } else if (!id && selectedId && !closing) {
+      closeProject();
+    }
+  });
+  useEffect(() => followAddress(projectId), [projectId]);
+
   useEffect(() => {
     if (navPhase === "list" && !selectedId) {
       return;
     }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      // With the full-screen viewer open, Escape only closes that.
+      if (e.key === "Escape" && !document.querySelector('[role="dialog"]')) {
         e.preventDefault();
         onBack();
       }
@@ -849,7 +885,7 @@ export function ProjectsStack({
                   showDetails={showDetailsPanel}
                   heroTargetRef={heroTargetRef}
                   showHeroCard={navPhase === "detail"}
-                  detailsHidden={navPhase === "flipping"}
+                  entering={navPhase === "flipping"}
                 />
               </motion.div>
             ) : null}
