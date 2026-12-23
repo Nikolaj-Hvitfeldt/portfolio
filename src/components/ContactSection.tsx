@@ -2,6 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/Container";
+import { CopyIcon } from "@/components/CopyIcon";
+import { Spotlight } from "@/components/Spotlight";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { fontDisplay, fontSans } from "@/lib/fonts";
 import { SITE } from "@/lib/site";
 
@@ -48,6 +51,7 @@ const iconClass =
 export function ContactSection() {
   const tContact = useTranslations("Contact");
   const tFooter = useTranslations("Footer");
+  const { copied, copy } = useCopyToClipboard();
   const rawBullets = tContact.raw("valueBullets");
   const valueBullets = Array.isArray(rawBullets)
     ? (rawBullets as string[])
@@ -59,7 +63,7 @@ export function ContactSection() {
       className="py-7 sm:py-9 md:py-11"
     >
       <Container maxWidthClass="max-w-3xl">
-        <div className="surface-glass mx-auto max-w-prose px-6 py-7 text-left sm:px-8 sm:py-8">
+        <div className="surface-glass relative mx-auto max-w-prose overflow-hidden px-6 py-7 text-left sm:px-8 sm:py-8">
           <h2
             id="contact-value-heading"
             className={`font-bento-serif ${fontDisplay.className} text-xl font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-white`}
@@ -85,9 +89,27 @@ export function ContactSection() {
               ))}
             </ul>
           ) : null}
+          <Spotlight />
         </div>
 
-        <ul className="mt-10 flex flex-wrap items-center justify-center gap-4 sm:mt-12 sm:gap-5">
+        <div className="mt-8 flex justify-center sm:mt-10">
+          <button
+            type="button"
+            onClick={() => void copy(SITE.email)}
+            className={`${fontSans.className} surface-glass-dock group inline-flex max-w-full items-center gap-3 px-4 py-2.5 text-sm text-zinc-200 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffe8d1]/40`}
+          >
+            <span className="truncate">{SITE.email}</span>
+            <span
+              aria-live="polite"
+              className={`inline-flex shrink-0 items-center gap-1.5 font-medium ${copied ? "text-emerald-300" : "text-[#ffe8d1]"}`}
+            >
+              <CopyIcon copied={copied} className="h-4 w-4" />
+              {copied ? tContact("emailCopied") : tContact("copyEmail")}
+            </span>
+          </button>
+        </div>
+
+        <ul className="mt-6 flex flex-wrap items-center justify-center gap-4 sm:mt-12 sm:gap-5">
           <li>
             <a
               href={`mailto:${SITE.email}`}

@@ -25,7 +25,7 @@ export const ABOUT_TECH_STACK: readonly AboutTechCategory[] = [
   },
   {
     categoryKey: "backendAndRuntimes",
-    items: ["Node.js", "C#", ".NET", "Kotlin", "Java", "REST APIs"],
+    items: ["Node.js", "C#", ".NET", "Go", "Kotlin", "Java", "REST APIs"],
   },
   {
     categoryKey: "testing",

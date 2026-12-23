@@ -95,6 +95,13 @@ export const PROJECT_IDS = [
 ] as const;
 
 export type ProjectId = (typeof PROJECT_IDS)[number];
+/** Shown with their demo clips on the front page, in this order. */
+export const FEATURED_PROJECT_IDS: readonly ProjectId[] = [
+  "yeetcraft",
+  "amori",
+  "quartermark",
+];
+
 export type ProjectStatus = "deployed" | "wip" | "notDeployed" | "paused";
 
 export const PROJECTS: readonly Project[] = [
@@ -113,9 +120,9 @@ export const PROJECTS: readonly Project[] = [
     iconSrc: "/amori-icon.avif",
     icon: "💞",
     stackTheme: {
-      textTone: "onLight",
+      textTone: "onDark",
       gradient:
-        "linear-gradient(102deg, #1b1310 0%, #3a2a22 20%, #7a4e2e 40%, #e7a660 62%, #f1e4d1 84%, #faf3e8 100%)",
+        "linear-gradient(102deg, #1b1310 0%, #3a2a22 34%, #7a4e2e 70%, #e7a660 90%, #f1e4d1 104%)",
     },
     status: "deployed",
     demos: [
@@ -139,9 +146,9 @@ export const PROJECTS: readonly Project[] = [
     iconSrc: "/quartermark-icon.avif",
     icon: "🎉",
     stackTheme: {
-      textTone: "onLight",
+      textTone: "onDark",
       gradient:
-        "linear-gradient(102deg, #1e1b4b 0%, #3b1f7a 16%, #5b21b6 32%, #7041f4 52%, #c4b5fd 80%, #faf5ff 100%)",
+        "linear-gradient(102deg, #1e1b4b 0%, #3b1f7a 25%, #5b21b6 50%, #7041f4 74%, #c4b5fd 92%, #faf5ff 104%)",
     },
     status: "deployed",
     demos: [

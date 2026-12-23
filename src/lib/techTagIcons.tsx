@@ -71,7 +71,7 @@ const TAG_LOGOS: Record<string, { src: string; alt: string }> = {
   ".net": { src: "/tech-icons/dotNet-logo.svg", alt: ".NET" },
   dotnet: { src: "/tech-icons/dotNet-logo.svg", alt: ".NET" },
   net: { src: "/tech-icons/dotNet-logo.svg", alt: ".NET" },
-  signalr: { src: "/tech-icons/signalR-logo.jpeg", alt: "SignalR" },
+  signalr: { src: "/tech-icons/signalR-logo.avif", alt: "SignalR" },
   realtime: { src: "/tech-icons/realtime-logo.avif", alt: "Realtime" },
   kotlin: { src: "/tech-icons/kotlin-logo.svg", alt: "Kotlin" },
   go: { src: "/tech-icons/go-logo.svg", alt: "Go" },

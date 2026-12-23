@@ -23,7 +23,7 @@ export const viewport: Viewport = {
  */
 const PRE_PAINT_SCRIPT = `(function(){try{
 var r=document.documentElement;
-if(/^#(about|projects|experience|contact)$/i.test(location.hash)){r.dataset.deepLink="";setTimeout(function(){delete r.dataset.deepLink},3000)}
+if(/^#(about|projects(\\/[a-z]+)?|experience|contact)$/i.test(location.hash)){r.dataset.deepLink="";setTimeout(function(){delete r.dataset.deepLink},3000)}
 if(matchMedia("(prefers-reduced-motion: reduce)").matches||localStorage.getItem("intro-seen"))return;
 localStorage.setItem("intro-seen","1");r.dataset.intro="";
 setTimeout(function(){delete r.dataset.intro},1400);

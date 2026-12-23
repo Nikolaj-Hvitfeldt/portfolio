@@ -1,6 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  type MotionValue,
+} from "framer-motion";
 import Image from "next/image";
 import { useMessages, useTranslations } from "next-intl";
 import {
@@ -13,6 +18,7 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
+import { usePlayWhileVisible } from "@/hooks/usePlayWhileVisible";
 import { fontDisplay, fontSans } from "@/lib/fonts";
 import type { DemoMedia, Project, ProjectDemo } from "@/lib/projects";
 
@@ -64,37 +70,28 @@ function usePrefersReducedMotion() {
 function DemoVideo({
   media,
   reduceMotion,
+  delayMs = 0,
   onProgress,
   className,
 }: {
   media: Extract<DemoMedia, { kind: "video" }>;
   reduceMotion: boolean;
+  /** Nothing is fetched or decoded before this; the poster stands in. */
+  delayMs?: number;
   onProgress?: (p: number) => void;
   className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(true);
+  /** The play button is for clips that did not start, not for the wait before. */
+  const [waited, setWaited] = useState(false);
+
+  usePlayWhileVisible(ref, { enabled: !reduceMotion, delayMs });
 
   useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    if (reduceMotion) {
-      video.pause();
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          void video.play().catch(() => setPaused(true));
-        } else {
-          video.pause();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(video);
-    return () => io.disconnect();
-  }, [reduceMotion]);
+    const timer = setTimeout(() => setWaited(true), delayMs + 1200);
+    return () => clearTimeout(timer);
+  }, [delayMs]);
 
   useEffect(() => {
     const video = ref.current;
@@ -117,7 +114,7 @@ function DemoVideo({
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
         onPlay={() => setPaused(false)}
         onPause={() => setPaused(true)}
         aria-hidden
@@ -126,7 +123,7 @@ function DemoVideo({
         <source src={media.mp4} type="video/mp4" />
       </video>
       <AnimatePresence>
-        {paused ? (
+        {paused && (waited || reduceMotion) ? (
           <motion.button
             key="play"
             type="button"
@@ -161,6 +158,7 @@ function MediaView({
   onProgress,
   sizes,
   priority,
+  videoDelayMs,
 }: {
   media: DemoMedia;
   demo: ProjectDemo;
@@ -169,12 +167,14 @@ function MediaView({
   onProgress?: (p: number) => void;
   sizes: string;
   priority?: boolean;
+  videoDelayMs?: number;
 }) {
   if (media.kind === "video") {
     return (
       <DemoVideo
         media={media}
         reduceMotion={reduceMotion}
+        delayMs={videoDelayMs}
         onProgress={onProgress}
         className="h-full w-full object-cover object-top"
       />
@@ -208,7 +208,7 @@ function BrowserFrame({
   chrome?: boolean;
   address: string;
   children: React.ReactNode;
-  progress: number | null;
+  progress: MotionValue<number> | null;
   aspect: string;
 }) {
   return (
@@ -243,7 +243,7 @@ function PhoneFrame({
   aspect,
 }: {
   children: React.ReactNode;
-  progress: number | null;
+  progress: MotionValue<number> | null;
   aspect: string;
 }) {
   return (
@@ -267,7 +267,7 @@ function ProgressHairline({
   progress,
   className = "",
 }: {
-  progress: number | null;
+  progress: MotionValue<number> | null;
   className?: string;
 }) {
   if (progress === null) return null;
@@ -276,9 +276,9 @@ function ProgressHairline({
       aria-hidden
       className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[2px] bg-white/[0.06] ${className}`}
     >
-      <span
+      <motion.span
         className="block h-full origin-left bg-gradient-to-r from-indigo-300/70 via-sky-200/80 to-white/90"
-        style={{ transform: `scaleX(${progress})` }}
+        style={{ scaleX: progress }}
       />
     </span>
   );
@@ -438,7 +438,9 @@ export function ProjectShowcase({
   const demos = project.demos ?? [];
   const [demoIndex, setDemoIndex] = useState(0);
   const [mediaIndex, setMediaIndex] = useState(0);
-  const [progress, setProgress] = useState(0);
+  /** Updated every frame while a clip plays, so it bypasses React renders. */
+  const progress = useMotionValue(0);
+  const onProgress = useCallback((p: number) => progress.set(p), [progress]);
   const [lightbox, setLightbox] = useState(false);
   const mounted = useSyncExternalStore(
     noopSubscribe,
@@ -460,7 +462,7 @@ export function ProjectShowcase({
   const selectDemo = (i: number) => {
     setDemoIndex(i);
     setMediaIndex(0);
-    setProgress(0);
+    progress.set(0);
   };
 
   const stage = (
@@ -479,9 +481,11 @@ export function ProjectShowcase({
           demo={demo}
           alt={caption || title}
           reduceMotion={reduceMotion}
-          onProgress={media.kind === "video" ? setProgress : undefined}
-          sizes={isPhone ? "236px" : "(min-width: 640px) 608px, 92vw"}
+          onProgress={media.kind === "video" ? onProgress : undefined}
+          sizes={isPhone ? "300px" : "(min-width: 1024px) 720px, 92vw"}
           priority={mediaIndex === 0}
+          // Let the page finish opening before the clip loads and plays.
+          videoDelayMs={750}
         />
         <button
           type="button"
@@ -501,11 +505,14 @@ export function ProjectShowcase({
   );
 
   return (
-    <section className="project-showcase" aria-labelledby={`${tabsId}-heading`}>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+    <section
+      className="project-showcase lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+      aria-labelledby={`${tabsId}-heading`}
+    >
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2
           id={`${tabsId}-heading`}
-          className={`${fontDisplay.className} project-details-h2 text-lg font-bold tracking-tight text-zinc-50`}
+          className={`${fontDisplay.className} text-base font-bold tracking-tight text-zinc-50`}
         >
           {t("demo")}
         </h2>
@@ -543,9 +550,16 @@ export function ProjectShowcase({
         ) : null}
       </div>
 
+      <div className="lg:flex lg:min-h-0 lg:flex-1 lg:gap-3">
       <div
         className="showcase-stage relative"
-        style={{ "--showcase-glow": project.stackTheme.gradient } as CSSProperties}
+        style={
+          {
+            "--showcase-glow": project.stackTheme.gradient,
+            "--showcase-ratio": demo.width / demo.height,
+            "--showcase-chrome": demo.frame === "browser" ? "30px" : "2px",
+          } as CSSProperties
+        }
       >
         <span aria-hidden className="showcase-glow" />
         {isPhone ? (
@@ -564,27 +578,9 @@ export function ProjectShowcase({
         )}
       </div>
 
-      <div className="mt-3 flex min-h-5 items-start justify-between gap-3">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p
-            key={`${demo.key}-${mediaIndex}`}
-            className={`${fontSans.className} text-[12.5px] leading-5 text-zinc-300/90`}
-            initial={reduceMotion ? false : { opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -3 }}
-            transition={{ duration: 0.22 }}
-          >
-            {caption}
-          </motion.p>
-        </AnimatePresence>
-        <span className={`${fontSans.className} shrink-0 text-[11px] tabular-nums text-zinc-500`}>
-          {mediaIndex + 1} / {demo.media.length}
-        </span>
-      </div>
-
       {demo.media.length > 1 ? (
         <ul
-          className={`mt-2.5 flex gap-2 overflow-x-auto pb-1 ${isPhone ? "justify-center" : ""}`}
+          className={`no-scrollbar mt-3 flex gap-2 overflow-x-auto p-0.5 lg:mt-0 lg:shrink-0 lg:flex-col lg:justify-center lg:overflow-y-auto ${isPhone ? "justify-center" : ""}`}
           aria-label={t("demo")}
         >
           {demo.media.map((m, i) => {
@@ -596,12 +592,12 @@ export function ProjectShowcase({
                   type="button"
                   onClick={() => {
                     setMediaIndex(i);
-                    setProgress(0);
+                    progress.set(0);
                   }}
                   aria-pressed={active}
                   aria-label={copy.caption(i) || `${title} ${i + 1}`}
                   className={`relative block overflow-hidden rounded-lg border transition duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300/60 ${
-                    isPhone ? "h-[74px]" : "h-[52px]"
+                    isPhone ? "h-[74px]" : "h-[52px] lg:h-[46px]"
                   } ${
                     active
                       ? "border-white/45 opacity-100 shadow-[0_0_0_3px_rgba(165,180,252,0.14)]"
@@ -630,6 +626,25 @@ export function ProjectShowcase({
           })}
         </ul>
       ) : null}
+      </div>
+
+      <div className="mt-2.5 flex min-h-5 items-start justify-between gap-3">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.p
+            key={`${demo.key}-${mediaIndex}`}
+            className={`${fontSans.className} text-[12.5px] leading-5 text-zinc-300/90`}
+            initial={reduceMotion ? false : { opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: -3 }}
+            transition={{ duration: 0.22 }}
+          >
+            {caption}
+          </motion.p>
+        </AnimatePresence>
+        <span className={`${fontSans.className} shrink-0 text-[11px] tabular-nums text-zinc-500`}>
+          {mediaIndex + 1} / {demo.media.length}
+        </span>
+      </div>
 
       {mounted
         ? createPortal(
@@ -640,7 +655,7 @@ export function ProjectShowcase({
               index={mediaIndex}
               onIndex={(i) => {
                 setMediaIndex(i);
-                setProgress(0);
+                progress.set(0);
               }}
               onClose={() => setLightbox(false)}
               captionFor={copy.caption}

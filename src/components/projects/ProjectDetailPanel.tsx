@@ -1,25 +1,17 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import { useMessages, useTranslations } from "next-intl";
 import type { RefObject, ReactNode } from "react";
+import { Spotlight } from "@/components/Spotlight";
+import { CopyIcon } from "@/components/CopyIcon";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import { fontDisplay, fontSans } from "@/lib/fonts";
 import { projectFeatureListFromMessages, projectStatusBadgeClass } from "@/lib/projectContent";
 import type { Project } from "@/lib/projects";
 import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 import { techTagIconForLabel } from "@/lib/techTagIcons";
-
-function HighlightSpotIcon() {
-  return (
-    <span
-      aria-hidden
-      className="relative mt-1 inline-flex h-4 w-4 shrink-0 items-center justify-center"
-    >
-      <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 ring-1 ring-zinc-300/90 dark:bg-zinc-500 dark:ring-zinc-600/80" />
-    </span>
-  );
-}
 
 function LinkIcon({ className }: { className?: string }) {
   return (
@@ -68,6 +60,53 @@ function TechPill({ tag }: { tag: string }) {
   );
 }
 
+const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** One bento field. Fields fade in one after the other while the card lands. */
+function Tile({
+  title,
+  order,
+  visible,
+  entering,
+  reduceMotion,
+  className = "",
+  children,
+}: {
+  title?: string;
+  order: number;
+  visible: boolean;
+  /** Opened from the stack (not a direct link), so the field animates in. */
+  entering: boolean;
+  reduceMotion: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <motion.section
+      className={`bento-tile surface-glass-bento relative min-w-0 overflow-hidden p-4 ${className}`}
+      initial={entering && !reduceMotion ? { opacity: 0, y: 12 } : false}
+      animate={{ opacity: visible ? 1 : 0, y: visible || reduceMotion ? 0 : 12 }}
+      transition={
+        reduceMotion
+          ? { duration: 0 }
+          : visible
+            ? { duration: 0.38, delay: 0.16 + order * 0.045, ease: EASE }
+            : { duration: 0.12 }
+      }
+    >
+      {title ? (
+        <h2
+          className={`${fontDisplay.className} mb-1.5 text-base font-bold tracking-tight text-zinc-50`}
+        >
+          {title}
+        </h2>
+      ) : null}
+      {children}
+      <Spotlight />
+    </motion.section>
+  );
+}
+
 function isExternalHref(href: string) {
   return href.startsWith("http://") || href.startsWith("https://");
 }
@@ -80,26 +119,22 @@ export function ProjectDetailPanel({
   showDetails,
   heroTargetRef,
   showHeroCard,
-  detailsHidden,
+  entering = false,
   heroCard,
-  heroPlaceholderHeightPx,
-  detailHeroMaxClass,
-  detailGridMaxClass,
 }: {
   project: Project;
   onBack: () => void;
   backButtonRef: RefObject<HTMLButtonElement | null>;
   reduceMotion: boolean;
   showDetails: boolean;
+  /** Where the clicked stack card lands. */
   heroTargetRef?: RefObject<HTMLDivElement | null>;
   showHeroCard?: boolean;
-  detailsHidden?: boolean;
+  entering?: boolean;
   heroCard: ReactNode;
-  heroPlaceholderHeightPx: number;
-  detailHeroMaxClass: string;
-  detailGridMaxClass: string;
 }) {
   const tProject = useTranslations("Project");
+  const { copied, copy } = useCopyToClipboard();
   const messages = useMessages() as { Project?: Record<string, { features?: unknown }> };
   const id = project.id;
   const title = tProject(`${id}.title`);
@@ -113,239 +148,214 @@ export function ProjectDetailPanel({
   const canSource = isExternalHref(project.href);
   const canLive = Boolean(project.liveUrl && isExternalHref(project.liveUrl));
 
-  return (
-    <div className="project-details-root flex w-full min-w-0 flex-1 flex-col gap-0 pb-6">
-      <div className="mx-auto w-full min-w-0 shrink-0 px-0 pr-4 sm:pr-6">
-        <div className={`mx-auto w-full min-w-0 ${detailHeroMaxClass}`}>
-          <div className="mb-2 flex w-full justify-start">
-            <button
-              ref={backButtonRef}
-              type="button"
-              onClick={onBack}
-              className={`project-details-back group inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#cfb69e] transition-colors hover:text-[#dfc9b3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cfb69e]/45 dark:text-[#cfb69e] dark:hover:text-[#dfc9b3] ${fontSans.className}`}
-              aria-label={tProject("ui.back")}
+  const visible = showDetails;
+  const tile = { visible, entering, reduceMotion };
+  const phone = project.demos?.[0]?.frame === "phone";
+
+  const heroTile = (
+    <div
+      ref={heroTargetRef}
+      className={`bento-hero order-1 h-[7.25rem] w-full min-w-0 shrink-0 ${phone ? "lg:col-span-2" : ""}`}
+    >
+      {showHeroCard ? heroCard : null}
+    </div>
+  );
+  const demoTile = project.demos?.length ? (
+    <Tile
+      {...tile}
+      order={0}
+      className={`order-2 lg:flex lg:min-h-0 lg:flex-col ${phone ? "lg:w-[21rem] lg:shrink-0" : "lg:flex-1"}`}
+    >
+      <ProjectShowcase project={project} title={title} />
+    </Tile>
+  ) : null;
+  const aboutTile = (
+    <Tile {...tile} order={1} title={tProject("ui.about")} className="order-3 lg:grow">
+      <p
+        className={`${fontSans.className} bento-copy whitespace-pre-line text-[13px] leading-5 text-zinc-300/95`}
+      >
+        {about}
+      </p>
+    </Tile>
+  );
+  const featuresTile =
+    features.length > 0 ? (
+      <Tile {...tile} order={2} title={tProject("ui.keyFeatures")} className="order-4 lg:grow">
+        <ul className="bento-list space-y-1">
+          {features.map((feature) => (
+            <li
+              key={feature}
+              className={`${fontSans.className} bento-copy flex items-start gap-2 text-[13px] leading-5 text-zinc-200/95`}
             >
               <span
                 aria-hidden
-                className="inline-block -translate-y-px transition-transform duration-200 group-hover:-translate-x-0.5"
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  className="opacity-80 transition group-hover:opacity-100"
-                  aria-hidden
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M12.79 3.2a.75.75 0 010 1.06L7.12 9.93a.2.2 0 000 .28l5.67 5.66a.75.75 0 11-1.06 1.06L5.3 10.4a.75.75 0 010-1.12l5.44-5.5a.75.75 0 011.05-.09z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </span>
-              <span className="underline-offset-2 group-hover:underline">
-                {tProject("ui.back")}
-              </span>
-            </button>
-          </div>
-
-          <div className="mt-0 flex w-full justify-center sm:px-0">
-            <motion.div
-              ref={heroTargetRef}
-              className={`w-full min-w-0 ${detailHeroMaxClass}`}
-              initial={false}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0 }}
-            >
-              {showHeroCard ? (
-                heroCard
-              ) : (
-                <div
-                  aria-hidden
-                  style={{
-                    minHeight: heroPlaceholderHeightPx,
-                    height: heroPlaceholderHeightPx,
-                  }}
-                />
-              )}
-            </motion.div>
-          </div>
-        </div>
-      </div>
-
-      <AnimatePresence initial={false} mode="wait">
-        {showDetails ? (
-          <motion.div
-            key="project-details-panel"
-            className={`project-details-panel mx-auto w-full min-w-0 flex-1 px-0 pr-4 pt-4 sm:pr-6 ${detailsHidden ? "pointer-events-none" : ""}`}
-            initial={false}
-            animate={
-              reduceMotion
-                ? { opacity: detailsHidden ? 0 : 1, x: 0 }
-                : detailsHidden
-                  ? { opacity: 0, x: 14 }
-                  : { opacity: 1, x: 0 }
-            }
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 8 }}
-            transition={
-              reduceMotion || detailsHidden
-                ? { duration: 0 }
-                : { duration: 0.32, delay: 0.04, ease: [0.22, 1, 0.36, 1] }
-            }
-            role="region"
-            aria-label={title}
-            aria-hidden={detailsHidden ? true : undefined}
+                className="mt-[0.5em] h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-500"
+              />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+      </Tile>
+    ) : null;
+  const infoTile = (
+    <Tile {...tile} order={3} className="order-6">
+      <div
+        className={`${fontSans.className} flex flex-wrap items-center gap-x-3 gap-y-2 text-[13px] text-zinc-200/95`}
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <CalendarIcon className="h-4 w-4 shrink-0 text-zinc-400" />
+          {infoYear}
+        </span>
+        {hasInfoStatus ? (
+          <span
+            className={`inline-flex items-center rounded-md border px-2 py-[2px] text-[10px] font-semibold tracking-[0.01em] ${projectStatusBadgeClass(project.status)}`}
           >
-            {project.demos?.length ? (
-              <div className={`mx-auto mb-8 w-full min-w-0 ${detailGridMaxClass}`}>
-                <ProjectShowcase project={project} title={title} />
-              </div>
-            ) : null}
-            <div
-              className={`mx-auto grid w-full min-w-0 ${detailGridMaxClass} gap-6 sm:grid-cols-1 md:grid-cols-2 md:gap-7 md:gap-x-9`}
+            <span className="sr-only">{tProject("ui.status")}: </span>
+            {infoStatus}
+          </span>
+        ) : null}
+      </div>
+      {hasInfoNext ? (
+        <p className={`${fontSans.className} mt-2 text-[12.5px] leading-[1.15rem] text-zinc-400`}>
+          <span className="text-zinc-200/90">{tProject("ui.next")}:</span> {infoNext}
+        </p>
+      ) : null}
+      <div className="relative z-10 mt-3 flex flex-wrap gap-2">
+        {canSource ? (
+          <ProjectLink href={project.href} label={tProject("ui.viewSource")}>
+            <Image
+              src="/tech-icons/github-logo.svg"
+              alt=""
+              aria-hidden
+              width={16}
+              height={16}
+              className="h-3.5 w-3.5 shrink-0 object-contain"
+            />
+          </ProjectLink>
+        ) : null}
+        {canLive && project.liveUrl ? (
+          <ProjectLink href={project.liveUrl} label={tProject("ui.openLive")}>
+            <LinkIcon className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
+          </ProjectLink>
+        ) : null}
+      </div>
+    </Tile>
+  );
+  const techTile = (
+    <Tile {...tile} order={4} title={tProject("ui.tech")} className="order-5">
+      <ul className="flex flex-wrap gap-1.5">
+        {project.tags.map((tag) => (
+          <li key={tag}>
+            <TechPill tag={tag} />
+          </li>
+        ))}
+      </ul>
+    </Tile>
+  );
+
+  // Below `lg` the columns dissolve (`contents`) into one list, sorted by `order-*`.
+  const column = "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-3";
+
+  return (
+    <div className="project-details-root mx-auto flex w-full min-w-0 max-w-[84rem] flex-1 flex-col pb-24 pr-4 sm:pr-6 md:pb-4">
+      <div className="mb-2 flex w-full items-center justify-between gap-3">
+        <button
+          ref={backButtonRef}
+          type="button"
+          onClick={onBack}
+          className={`project-details-back group inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#cfb69e] transition-colors hover:text-[#dfc9b3] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#cfb69e]/45 dark:text-[#cfb69e] dark:hover:text-[#dfc9b3] ${fontSans.className}`}
+          aria-label={tProject("ui.back")}
+        >
+          <span
+            aria-hidden
+            className="inline-block -translate-y-px transition-transform duration-200 group-hover:-translate-x-0.5"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="16"
+              height="16"
+              fill="currentColor"
+              className="opacity-80 transition group-hover:opacity-100"
+              aria-hidden
             >
-              <div className="min-w-0 space-y-6">
-                <section>
-                  <h2
-                    className={`${fontDisplay.className} project-details-h2 text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50`}
-                  >
-                    {tProject("ui.about")}
-                  </h2>
-                  <p className={`${fontSans.className} mt-1.5 whitespace-pre-line text-[13.5px] font-normal leading-6 text-zinc-600 dark:text-zinc-300/95`}>
-                    {about}
-                  </p>
-                </section>
-                {features.length > 0 ? (
-                  <section>
-                    <h2
-                      className={`${fontDisplay.className} project-details-h2 text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50`}
-                    >
-                      {tProject("ui.keyFeatures")}
-                    </h2>
-                    <ul className="mt-2.5 space-y-1.5">
-                      {features.map((f) => (
-                        <li
-                          key={f}
-                          className={`${fontSans.className} flex items-start gap-2.5 text-[13px] leading-5 text-zinc-600 dark:text-zinc-200/95`}
-                        >
-                          <HighlightSpotIcon />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
-              </div>
-              <div className="min-w-0 space-y-6">
-                <section>
-                  <h2
-                    className={`${fontDisplay.className} project-details-h2 text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50`}
-                  >
-                    {tProject("ui.info")}
-                  </h2>
-                  <ul className="mt-2.5 space-y-1.5 text-[13px] text-zinc-600 dark:text-zinc-200/95">
-                    {canSource ? (
-                      <li>
-                        <a
-                          href={project.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="project-details-info-link group inline-flex max-w-full items-center gap-2 break-all rounded-md text-zinc-800 hover:text-zinc-950 dark:text-zinc-100 dark:hover:text-white"
-                        >
-                          <Image
-                            src="/tech-icons/github-logo.svg"
-                            alt=""
-                            aria-hidden
-                            width={16}
-                            height={16}
-                            className="h-4 w-4 shrink-0 object-contain opacity-90 transition-opacity group-hover:opacity-100"
-                          />
-                          <span className="min-w-0 text-[12.5px] font-medium">
-                            {project.href.replace(/^https?:\/\//, "")}
-                          </span>
-                        </a>
-                      </li>
-                    ) : null}
-                    {canLive && project.liveUrl ? (
-                      <li>
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="project-details-info-link group inline-flex max-w-full items-center gap-2 break-all rounded-md text-zinc-800 hover:text-zinc-950 dark:text-zinc-100 dark:hover:text-white"
-                        >
-                          <LinkIcon className="h-4 w-4 shrink-0 text-zinc-500 group-hover:text-zinc-700 dark:text-zinc-300 dark:group-hover:text-zinc-100" />
-                          <span className="min-w-0 text-[12.5px] font-medium">
-                            {project.liveUrl.replace(/^https?:\/\//, "")}
-                          </span>
-                        </a>
-                        <p
-                          className={`${fontSans.className} mt-1 text-[11px] text-zinc-500 dark:text-zinc-300/85`}
-                        >
-                          {tProject("ui.openLive")}
-                        </p>
-                      </li>
-                    ) : null}
-                    <li className="flex items-center gap-2.5">
-                      <CalendarIcon className="h-4 w-4 shrink-0 text-zinc-500 dark:text-zinc-300" />
-                      <span className={fontSans.className}>{infoYear}</span>
-                    </li>
-                    {hasInfoStatus ? (
-                      <li className={`${fontSans.className} flex items-center gap-2 text-zinc-500`}>
-                        <span className="text-zinc-600 dark:text-zinc-200/90">
-                          {tProject("ui.status")}:
-                        </span>
-                        <span
-                          className={`${fontSans.className} inline-flex items-center rounded-md border px-2 py-[2px] text-[10px] font-semibold tracking-[0.01em] ${projectStatusBadgeClass(
-                            project.status,
-                          )}`}
-                        >
-                          {infoStatus}
-                        </span>
-                      </li>
-                    ) : null}
-                    {hasInfoNext ? (
-                      <li className={`${fontSans.className} text-zinc-500`}>
-                        <span className="text-zinc-600 dark:text-zinc-200/90">
-                          {tProject("ui.next")}:
-                        </span>{" "}
-                        {infoNext}
-                      </li>
-                    ) : null}
-                  </ul>
-                </section>
-                <section className="pt-0.5">
-                  <h2
-                    className={`${fontDisplay.className} project-details-h2 text-lg font-bold tracking-tight text-zinc-900 dark:text-zinc-50`}
-                  >
-                    {tProject("ui.tech")}
-                  </h2>
-                  <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                      <li key={tag}>
-                        <TechPill tag={tag} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                {canLive && project.liveUrl ? (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`${fontSans.className} project-details-cta inline-flex items-center justify-center rounded-xl border border-black/10 bg-white/50 px-4 py-2.5 text-sm font-medium text-zinc-900 transition hover:bg-white/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/60 dark:border-white/10 dark:bg-white/5 dark:text-zinc-100 dark:hover:bg-white/10`}
-                    >
-                      {tProject("ui.openLive")}
-                    </a>
-                  </div>
-                ) : null}
+              <path
+                fillRule="evenodd"
+                d="M12.79 3.2a.75.75 0 010 1.06L7.12 9.93a.2.2 0 000 .28l5.67 5.66a.75.75 0 11-1.06 1.06L5.3 10.4a.75.75 0 010-1.12l5.44-5.5a.75.75 0 011.05-.09z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </span>
+          <span className="underline-offset-2 group-hover:underline">
+            {tProject("ui.back")}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => void copy(window.location.href)}
+          className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#cfb69e] transition-colors hover:text-[#dfc9b3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#cfb69e]/45 ${fontSans.className}`}
+        >
+          <CopyIcon copied={copied} className="h-3.5 w-3.5" />
+          <span aria-live="polite">
+            {copied ? tProject("ui.linkCopied") : tProject("ui.copyLink")}
+          </span>
+        </button>
+      </div>
+      <div
+        role="region"
+        aria-label={title}
+        aria-hidden={visible ? undefined : true}
+        className={`project-bento flex flex-col gap-3 lg:flex-row ${visible ? "" : "pointer-events-none"}`}
+      >
+        {phone ? (
+          <>
+            {demoTile}
+            <div className="contents lg:order-3 lg:grid lg:min-w-0 lg:flex-1 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto] lg:gap-3">
+              {heroTile}
+              {aboutTile}
+              {featuresTile}
+              {infoTile}
+              {techTile}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className={`${column} lg:flex-[1.38]`}>
+              {demoTile}
+              <div className="contents lg:order-3 lg:grid lg:grid-cols-[1fr_1.25fr] lg:gap-3">
+                {infoTile}
+                {techTile}
               </div>
             </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+            <div className={`${column} lg:flex-1`}>
+              {heroTile}
+              {aboutTile}
+              {featuresTile}
+            </div>
+          </>
+        )}
+      </div>
     </div>
+  );
+}
+
+function ProjectLink({
+  href,
+  label,
+  children,
+}: {
+  href: string;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${fontSans.className} inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.06] px-2.5 py-1.5 text-xs font-medium text-zinc-100 transition-colors hover:bg-white/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300/60`}
+    >
+      {children}
+      {label}
+    </a>
   );
 }

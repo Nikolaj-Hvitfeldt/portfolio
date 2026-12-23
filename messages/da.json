@@ -20,13 +20,12 @@
     "techStackTitle": "Tech Stack",
     "educationLabel": "Uddannelse",
     "education": "Datamatiker",
-    "currentEducationLabel": "Igangværende Uddannelse",
-    "currentEducation": "Professionsbachelor i Webudvikling",
+    "educationBachelor": "Professionsbachelor i Webudvikling",
     "languagesLabel": "Sprog",
     "languages": "Dansk (Modersmål), Engelsk (Flydende)",
     "locationLabel": "Lokation",
     "aboutP1": "Jeg er udvikler med base i Aarhus og en baggrund som datamatiker. Jeg har en stor interesse for at bygge velstrukturerede webapplikationer og arbejder gerne på tværs af stacken, men trives især med at udvikle responsive og vedligeholdelige brugergrænseflader i React og TypeScript.",
-    "aboutP2": "Min rejse indenfor softwareudvikling begyndte under min datamatikeruddannelse, hvor jeg arbejdede meget med backend, API’er og softwarearkitektur. Undervejs fik jeg dog også en stigende interesse for frontend og brugeroplevelser, og hvordan gode interfaces kan gøre komplekse systemer intuitive at bruge. Det var en af grundene til, at jeg valgte at fortsætte på en bachelor i webudvikling, hvor jeg kan arbejde mere i dybden med moderne webteknologier og frontend-udvikling.",
+    "aboutP2": "Min rejse indenfor softwareudvikling begyndte under min datamatikeruddannelse, hvor jeg arbejdede meget med backend, API’er og softwarearkitektur. Undervejs fik jeg også en stigende interesse for frontend og brugeroplevelser, og for hvordan gode interfaces kan gøre komplekse systemer intuitive at bruge. Derfor tog jeg en bachelor i webudvikling, hvor jeg arbejdede mere i dybden med moderne webteknologier og var i praktik hos OPARKO.",
     "aboutP3": "Jeg kan godt lide at omsætte idéer til fungerende løsninger, lære nye teknologier og løse konkrete problemer med kode. Når jeg ikke sidder foran computeren, bruger jeg typisk tiden på gaming, følge med i fodbold eller på at lære nye sange på min guitar.",
     "techStack": {
       "coreFrontend": "Frontend",
@@ -41,20 +40,23 @@
     "subtitle": "Personlige projekter jeg har arbejdet på.",
     "view": "Se",
     "source": "Kildekode",
-    "wip": "I udvikling"
+    "wip": "I udvikling",
+    "featured": "Udvalgte projekter"
   },
   "Contact": {
     "title": "Kontakt",
     "subtitle": "Email, LinkedIn, brevdue...",
     "fastest": "Den hurtigste måde at få fat i mig på er via e-mail.",
     "valueTitle": "Hvis du vil i kontakt med mig",
-    "valueLead": "Jeg kan godt lide at levere gennemtænkte webgrænseflader, spænde performance ind, og arbejde på tværs af stacken når en feature kræver det. Hvis noget her rammer den måde I bygger produkter på, vil jeg gerne høre fra jer, om end det er en formel rolle, eller et mindre forløb hvor kvalitet og detaljer betyder noget.",
-    "valueP2": "Jeg læser webudvikling i Aarhus og bygger portfoliearbejde ved siden af studiet. Jeg lærer hurtigt, kommunikerer tydeligt på dansk og engelsk, og jeg går op i tilgængelighed, vedligeholdbar kode og de detaljer brugerne mærker, selv når de ikke kan sætte ord på dem.",
+    "valueLead": "Jeg kan godt lide at levere gennemtænkte webgrænseflader, spænde performance ind, og arbejde på tværs af stacken når en feature kræver det. Hvis noget her rammer den måde I bygger produkter på, vil jeg gerne høre fra jer, uanset om det er en formel rolle eller et mindre forløb hvor kvalitet og detaljer betyder noget.",
+    "valueP2": "Jeg er uddannet datamatiker og professionsbachelor i webudvikling og søger en fuldtidsstilling som udvikler. Jeg lærer hurtigt, kommunikerer tydeligt på dansk og engelsk, og jeg går op i tilgængelighed, vedligeholdbar kode og de detaljer brugerne mærker, selv når de ikke kan sætte ord på dem.",
     "valueBullets": [
-      "Praktik, junior- eller graduate-roller, eller deltidsarbejde med vægt på frontend, backend eller fullstack - på det punkt er jeg meget alsidig.",
+      "Fuldtidsstillinger som juniorudvikler inden for frontend, backend eller fullstack - på det punkt er jeg meget alsidig.",
       "Portfolio-feedback, open source, eller et konkret problem hvor I mangler en ekstra hånd.",
       "Ved henvendelse, skriv gerne rolle, stack og tidsramme, så jeg kan svare bedst muligt."
-    ]
+    ],
+    "copyEmail": "Kopiér e-mail",
+    "emailCopied": "Kopieret"
   },
   "WorkExperience": {
     "title": "Erhvervserfaring",
@@ -63,7 +65,7 @@
     "timelineTitle": "Tidslinje",
     "entries": {
       "bachelor": {
-        "period": "AUG 2025 - NU",
+        "period": "AUG 2025 — 2026",
         "org": "Erhvervsakademiet, Viby",
         "role": "Bachelor i webudvikling",
         "bullets": [
@@ -74,14 +76,16 @@
           "Anvendelse af UX/UI-principper og tilgængelighed (WCAG) i professionelle løsninger",
           "Udvikling, deployment og drift af cloud-baserede webløsninger",
           "Opsætning og anvendelse af CI/CD samt automatisering af udviklingsprocesser"
-        ],
-        "image": {
-          "src": "/eaa-logo.avif",
-          "alt": "Erhvervsakademiet logo"
-        }
+        ]
+      },
+      "oparko": {
+        "period": "Under bacheloren",
+        "org": "OPARKO",
+        "role": "Praktikant",
+        "bullets": []
       },
       "hmf": {
-        "period": "JAN 2024 - JULI 2024",
+        "period": "JAN 2025 — JUL 2025",
         "org": "HMF Group A/S",
         "role": "Praktikant Fullstack .NET Udvikler",
         "bullets": [
@@ -90,14 +94,10 @@
           "Anvendte Azure DevOps til versionsstyring og opgavestyring",
           "Fik indsigt i samspillet mellem software og embedded hardware i industrielle løsninger",
           "Løste opgaver både selvstændigt og i tæt samarbejde med teamet med fokus på struktur og kvalitet"
-        ],
-        "image": {
-          "src": "/hmf-logo.avif",
-          "alt": "HMF Group logo"
-        }
+        ]
       },
       "datamatiker": {
-        "period": "2022 - 2024",
+        "period": "2023 — 2025",
         "org": "Erhvervsakademiet, Viby",
         "role": "Datamatiker",
         "bullets": [
@@ -109,11 +109,7 @@
           "Erfaring med Scrum og Kanban i udviklingsprocesser",
           "Indsigt i messaging queues og integration af systemer",
           "Introduktion til ML-modeller og AI som del af softwareudvikling"
-        ],
-        "image": {
-          "src": "/eaa-logo.avif",
-          "alt": "Erhvervsakademiet logo"
-        }
+        ]
       }
     }
   },
@@ -140,7 +136,9 @@
       "expand": "Vis i fuld skærm",
       "close": "Luk",
       "previous": "Forrige",
-      "nextMedia": "Næste"
+      "nextMedia": "Næste",
+      "copyLink": "Kopiér link",
+      "linkCopied": "Link kopieret"
     },
     "amori": {
       "title": "Amori",
@@ -180,7 +178,7 @@
         "Session-flow med flere mini-games og scoreboards",
         "Tosproget UI med i18next (engelsk/dansk)"
       ],
-      "infoYear": "2024",
+      "infoYear": "2025",
       "infoStatus": "Deployed",
       "infoNext": "Finpudse balancing og pacing mellem mini-games",
       "demos": {
@@ -207,7 +205,7 @@
         "Desktop-companion: combat-log-tailing, dødsdetektion og idempotente uploads",
         "Versioneret ingest-kontrakt til companion plus en review-side til at omklassificere dødsfald"
       ],
-      "infoYear": "2024",
+      "infoYear": "2026",
       "infoStatus": "Work in progress",
       "infoNext": "Installer-test på en ren maskine for companion og at slå uploads til i produktion",
       "demos": {
@@ -262,7 +260,7 @@
     "bookspace": {
       "title": "BookSpace",
       "description": "Full-stack webapp til at finde bøger, holde styr på læsning og få personlige anbefalinger.",
-      "longAbout": "En full-stack app til at finde bøger, følge læsning, anmeldelser, bogmærker og et flertrins-onboarding-flow.\n\nByggetmed React Router v7, React 19, Tailwind v4, MongoDB/Mongoose, session-auth, Vitest og Playwright.",
+      "longAbout": "En full-stack app til at finde bøger, følge læsning, anmeldelser, bogmærker og et flertrins-onboarding-flow.\n\nBygget med React Router v7, React 19, Tailwind v4, MongoDB/Mongoose, session-auth, Vitest og Playwright.",
       "features": [
         "Kuraterede lister, søgning med filtre og detaljesider for bøger og forfattere",
         "Anmeldelser, bogmærker og tracking af læsefremskridt",
