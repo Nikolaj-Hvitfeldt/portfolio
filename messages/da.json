@@ -135,22 +135,40 @@
       "next": "Næste",
       "viewSource": "Se kildekode",
       "openLive": "Åbn site",
-      "openLink": "Åbn"
+      "openLink": "Åbn",
+      "demo": "Demo",
+      "expand": "Vis i fuld skærm",
+      "close": "Luk",
+      "previous": "Forrige",
+      "nextMedia": "Næste"
     },
     "amori": {
       "title": "Amori",
-      "description": "Journal til at tracke milepæle og minder med sin partner.",
-      "longAbout": "En privat journal-app til at dokumentere øjeblikke, særlige datoer og fælles milepæle med billeder.\n\nBygget med Expo/React Native frontend og et NestJS API på Supabase (PostgreSQL + storage), med fokus på native-lignende feel og smooth interaktioner.",
+      "description": "En fælles journal i scrapbog-stil til et forholds historie.",
+      "longAbout": "En fælles journal til et pars historie: hverdagsøjeblikke, dates og milepæle, sat op som en scrapbog i levende lys. En “Vores historie”-tidslinje tæller dagene sammen, og hvert billede ender på en mindevæg af polaroids sat op med tape.\n\nBygget med Expo/React Native (iOS, Android og web) på et NestJS-API med Supabase PostgreSQL og storage. Et redesign i slutningen af 2026 gav den sin egen visuelle identitet, kakao, cremefarvet papir og stearinlys-rav, med Reanimated-detaljer som polaroids, der langsomt fremkaldes.",
       "features": [
-        "Dedikerede flows til moments, dates og milestones",
-        "Image upload flow med komprimering og thumbnails",
-        "Cross-platform Expo app (iOS, Android og web)",
-        "Supabase-baseret PostgreSQL og storage via et NestJS API"
+        "“Vores historie”-tidslinje med tæller for dage sammen",
+        "Mindevæg af polaroids med fremkaldelses-animation og lightbox",
+        "Dedikerede flows til øjeblikke, dates (med stemning og højdepunkter) og milepæle",
+        "Billed-pipeline med komprimering og thumbnails på Supabase storage",
+        "Offline-cache af journalen plus en mock-tilstand til arbejde uden backend"
       ],
-      "infoYear": "2024",
+      "infoYear": "2025–2026",
       "infoStatus": "Deployed",
       "infoEffort": "~40 timer",
-      "infoNext": "Finpudse timeline- og memory-wall UX"
+      "infoNext": "Flere journal-prompts og printbare årsopsummeringer",
+      "demos": {
+        "app": {
+          "label": "App",
+          "captions": [
+            "Historien, dates og mindevæggen",
+            "Vores historie: 1.344 dage, én tidslinje",
+            "Hver date med stemning, sted og højdepunkter",
+            "Mindevæg med polaroids sat op med tape",
+            "Milepæle fra første møde til forlovelse"
+          ]
+        }
+      }
     },
     "quartermark": {
       "title": "QuarterMark",
@@ -164,49 +182,82 @@
       ],
       "infoYear": "2024",
       "infoStatus": "Deployed",
-      "infoNext": "Finpudse balancing og pacing mellem mini-games"
+      "infoNext": "Finpudse balancing og pacing mellem mini-games",
+      "demos": {
+        "app": {
+          "label": "Festspil",
+          "captions": [
+            "Fire spillere joiner og spiller en runde live",
+            "Nytårsfestspil med værten på TV’et",
+            "Spillerne joiner live med en rumkode",
+            "Spørgsmål på TV’et, svar på telefonerne",
+            "Øjeblikkelig afsløring med fartbonus-point"
+          ]
+        }
+      }
     },
     "yeetcraft": {
       "title": "Yeetcraft",
       "description": "Leaderboard tracker til venskabelig banter. Tracker fejl på tværs af en vennegruppe.",
-      "longAbout": "En webapp til at tracke hvem der dør mest, når vi gamer med venner, inklusiv hvordan, hvornår og hvorfor. Kort sagt en måde at gøre banter til statistik.\n\nLavet til hurtigt at kunne opdatere undervejs, og lidt sværere end forventet at holde konsistent, når folk begynder at diskutere hvad der egentlig skete.",
+      "longAbout": "En sæson-baseret Hall of Shame for vores World of Warcraft Mythic+-gruppe: hvem døde mest, hvem blev yeetet, af hvilken boss og i hvilket dungeon. Kort sagt en måde at gøre banter til statistik.\n\nYeetcraft Companion er en Windows-desktopapp (Go + Wails), der følger combat-loggen mens vi spiller, opdager dødsfald for trackede karakterer, rangerer den sandsynlige årsag og uploader dem via Yeetcrafts versionerede ingest-API, så ingen skal taste point ind midt i en key. Rå logs og navne forlader aldrig maskinen.",
       "features": [
-        "Fejl-feed og leaderboard flow til friend sessions",
-        "Lagdelt Kotlin backend (routes, controllers, services, repositories)",
-        "React + Vite frontend med simpelt API-drevet fetch flow",
-        "Supabase PostgreSQL integration med plain SQL persistence"
+        "Sæson-baseret Hall of Shame med konger af dødsfald og yeets",
+        "Spillerprofiler med nemesis-dungeon og -boss, achievements og run-historik",
+        "Go-API (chi + pgx) på PostgreSQL med offline write-outbox i PWA’en",
+        "Desktop-companion: combat-log-tailing, dødsdetektion og idempotente uploads",
+        "Versioneret ingest-kontrakt til companion plus en review-side til at omklassificere dødsfald"
       ],
       "infoYear": "2024",
       "infoStatus": "Work in progress",
-      "infoNext": "Tilføje CRUD endpoints og rigere leaderboard-stats"
+      "infoNext": "Installer-test på en ren maskine for companion og at slå uploads til i produktion",
+      "demos": {
+        "web": {
+          "label": "Webapp",
+          "captions": [
+            "Hall of Shame, spillerprofiler og Murder Row",
+            "Sæsonens Hall of Shame med kronede ledere",
+            "Spillerprofil: nemesis-dungeon og -boss",
+            "Dungeon-side med lore og skyld-kort",
+            "Dødsfeed fodret af companion, med drabsmænd"
+          ]
+        },
+        "companion": {
+          "label": "Companion",
+          "captions": [
+            "Nye dødsfald fanget, synket og gennemgået",
+            "Capture- og sync-status på et øjeblik",
+            "Gennemgang af en session: muligt yeet markeret",
+            "Uploadede dødsfald live på Yeetcraft"
+          ]
+        }
+      }
     },
     "lineup": {
       "title": "LineUp",
       "description": "Social + marketplace platform for freelance musikere.",
-      "longAbout": "En social + marketplace platform for musikere til at connecte, samarbejde og finde muligheder. Udviklet som et studiegruppeprojekt med en full-stack arkitektur delt mellem en Next.js frontend og et Node/Express API.\n\nSupabase håndterer PostgreSQL, auth, storage og realtime besked-flows, mens TypeScript og TanStack-mønstre holder kodebasen konsistent på tværs af features.",
+      "longAbout": "En mobile-first social platform, hvor musikere finder hinanden: del noter og artwork, slå samarbejder op (betalte eller ulønnede), find lokale services og chat i realtid. Udviklet som et studiegruppeprojekt med en Next.js-frontend og et Node/Express-API.\n\nAPI’et er typet hele vejen igennem: tsoa genererer Swagger-dokumentation og de OpenAPI-typer, som frontenden kalder via openapi-fetch. Supabase håndterer PostgreSQL, auth, storage og realtime-chat.",
       "features": [
-        "Profiler og discovery for musikere og bookere",
-        "Data på Supabase og Realtime for et moderne flow",
-        "TanStack-arkitektur i klienten",
-        "Responsivt interface med Tailwind"
+        "Feed med stories, noter, artwork og samarbejdsopslag",
+        "Realtidschat en-til-en og i grupper",
+        "Musikerprofiler med mål, samarbejder og anmeldelser",
+        "Service-katalog med studier, undervisere og andre udbydere",
+        "Typet API-kontrakt med tsoa, Swagger og genererede klienttyper"
       ],
       "infoYear": "2025",
       "infoStatus": "Not deployed",
-      "infoNext": "Stramme discovery for profiler op"
-    },
-    "memoir": {
-      "title": "Memoir",
-      "description": "Delt journal-app til minder, begivenheder og større kaptiler.",
-      "longAbout": "En delt journal-app til at gemme minder på tværs af grupper som familie, venner eller partnere. Bygget med Expo Router og React Native, med data i Supabase og et mobil-først UI.\n\nFokus er at holde hverdagsflowet simpelt, men stadig støtte rigere indhold via separate forms til chapters, events og moments.",
-      "features": [
-        "Dedikerede flows til chapters, events og moments",
-        "Sign-in/sign-up auth-skærme",
-        "Typet form + validering med TanStack Form og Zod",
-        "Lokal state og cache med Zustand + TanStack Query"
-      ],
-      "infoYear": "2026",
-      "infoStatus": "Not deployed",
-      "infoNext": "Projektet er afsluttet som studiegruppeprojekt"
+      "infoNext": "Stramme discovery for profiler op",
+      "demos": {
+        "app": {
+          "label": "App",
+          "captions": [
+            "Feed, chat og profil i ét loop",
+            "Stories, samarbejdsopslag og et levende feed",
+            "Realtidschat mellem musikere",
+            "Musikerprofiler med mål og anmeldelser",
+            "Opslag med artwork, likes og kommentarer"
+          ]
+        }
+      }
     },
     "bookspace": {
       "title": "BookSpace",
@@ -220,7 +271,19 @@
       ],
       "infoYear": "2026",
       "infoStatus": "Not deployed",
-      "infoNext": "Projektet er afsluttet som eksamensopgave"
+      "infoNext": "Projektet er afsluttet som eksamensopgave",
+      "demos": {
+        "app": {
+          "label": "App",
+          "captions": [
+            "Anmeld en bog fra start til slut",
+            "Personligt hjem-feed med læsefremskridt",
+            "Bogdetaljer med rating, genre og sider",
+            "Fællesskabets anmeldelser med “hjælpsom”-stemmer",
+            "Fremskridt på dine aktuelle bøger"
+          ]
+        }
+      }
     },
     "contactCta": {
       "title": "Nyt projekt",

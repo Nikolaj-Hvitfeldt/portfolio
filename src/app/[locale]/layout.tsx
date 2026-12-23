@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,6 +9,11 @@ import "../globals.css";
 export const metadata: Metadata = {
   title: "Nikolaj Hvitfeldt Portfolio",
   description: "Personal portfolio website",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#05071a",
+  colorScheme: "dark",
 };
 
 export function generateStaticParams() {
@@ -34,7 +39,8 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`scroll-smooth ${fontSans.variable} ${fontDisplay.variable}`}
+      className={`dark scroll-smooth ${fontSans.variable} ${fontDisplay.variable}`}
+      style={{ colorScheme: "dark", backgroundColor: "#05071a" }}
     >
       <body className={`${fontSans.className} antialiased`}>
         <NextIntlClientProvider messages={messages}>

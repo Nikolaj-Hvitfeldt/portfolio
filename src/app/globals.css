@@ -1,20 +1,19 @@
 @import "tailwindcss";
 
+/* The site is dark-only: the starry sky is part of its identity, so the theme
+ * must never follow the visitor's OS light/dark preference. `dark:` utilities
+ * key off the `.dark` class that [locale]/layout.tsx always sets on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05071a;
+  --foreground: #ededed;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #05071a;
-    --foreground: #ededed;
-  }
 }
 
 /* `position: relative` helps Framer `useScroll({ target })` (document = container) */
@@ -159,10 +158,8 @@ body {
   scrollbar-color: rgba(82, 82, 91, 0.45) transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  .projects-card-scrollport {
-    scrollbar-color: rgba(228, 228, 231, 0.35) rgba(255, 255, 255, 0.04);
-  }
+.projects-card-scrollport {
+  scrollbar-color: rgba(228, 228, 231, 0.35) rgba(255, 255, 255, 0.04);
 }
 
 .projects-card-scrollport::-webkit-scrollbar {
@@ -178,10 +175,8 @@ body {
   background-color: rgba(82, 82, 91, 0.45);
 }
 
-@media (prefers-color-scheme: dark) {
-  .projects-card-scrollport::-webkit-scrollbar-thumb {
-    background-color: rgba(228, 228, 231, 0.35);
-  }
+.projects-card-scrollport::-webkit-scrollbar-thumb {
+  background-color: rgba(228, 228, 231, 0.35);
 }
 
 /* Dark-mode starry background anchored by the starry-night.avif image.
@@ -255,21 +250,20 @@ body {
     0 8px 20px rgba(20, 18, 40, 0.08),
     inset 0 0 0 1px rgba(245, 246, 255, 0.35);
 }
-@media (prefers-color-scheme: dark) {
-  .surface-glass {
-    border-color: rgba(150, 165, 230, 0.12);
-    background: radial-gradient(
-      150% 150% at 50% 52%,
-      rgba(10, 12, 30, 0.62) 0%,
-      rgba(12, 16, 38, 0.58) 55%,
-      rgba(18, 24, 54, 0.5) 85%,
-      rgba(40, 50, 110, 0.22) 100%
-    );
-    box-shadow:
-      0 22px 42px rgba(0, 0, 0, 0.5),
-      inset 0 0 0 1px rgba(170, 185, 240, 0.08),
-      inset 0 1px 0 rgba(200, 215, 255, 0.06);
-  }
+
+.surface-glass {
+  border-color: rgba(150, 165, 230, 0.12);
+  background: radial-gradient(
+    150% 150% at 50% 52%,
+    rgba(10, 12, 30, 0.62) 0%,
+    rgba(12, 16, 38, 0.58) 55%,
+    rgba(18, 24, 54, 0.5) 85%,
+    rgba(40, 50, 110, 0.22) 100%
+  );
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(170, 185, 240, 0.08),
+    inset 0 1px 0 rgba(200, 215, 255, 0.06);
 }
 
 /* Home bento grid only: flatter, lower-contrast surface that sits closer to
@@ -282,23 +276,22 @@ body {
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 2px 20px rgba(20, 18, 40, 0.06);
 }
-@media (prefers-color-scheme: dark) {
-  /* Stronger than raw rgba or post-merge the cards read as “gone” on #05071a. */
-  .surface-glass-bento {
-    border-color: rgba(170, 188, 245, 0.16);
-    background: radial-gradient(
-      145% 145% at 50% 50%,
-      rgba(22, 26, 58, 0.82) 0%,
-      rgba(14, 18, 42, 0.72) 50%,
-      rgba(10, 12, 32, 0.6) 100%
-    );
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow:
-      0 14px 38px rgba(0, 0, 0, 0.52),
-      inset 0 0 0 1px rgba(180, 195, 250, 0.1),
-      inset 0 1px 0 rgba(210, 220, 255, 0.07);
-  }
+
+/* Stronger than raw rgba or post-merge the cards read as “gone” on #05071a. */
+.surface-glass-bento {
+  border-color: rgba(170, 188, 245, 0.16);
+  background: radial-gradient(
+    145% 145% at 50% 50%,
+    rgba(22, 26, 58, 0.82) 0%,
+    rgba(14, 18, 42, 0.72) 50%,
+    rgba(10, 12, 32, 0.6) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(180, 195, 250, 0.1),
+    inset 0 1px 0 rgba(210, 220, 255, 0.07);
 }
 
 /* Home “About + Work” (bentoAvatar): left = readable tint, right = fades out
@@ -327,39 +320,38 @@ body {
   -webkit-backdrop-filter: blur(var(--bento-avatar-blur));
   box-shadow: 0 2px 20px rgba(20, 18, 40, 0.06);
 }
-@media (prefers-color-scheme: dark) {
-  .surface-glass-bento-avatar {
-    /* Dark mode: 4 stops + “clear” at the end. space-separated RGB, alpha separate.
-     *  • Higher a1 / a2 / a3 = more tint on the art (stronger “card”).
-     *  • Lower a2 / a3 = more of the picture visible in the mid/right.
-     *  • Wider gap between stop1 and stop2 = longer, softer “fade out”. */
-    --bento-avatar-dark-rgb-1: 20 24 50;
-    --bento-avatar-dark-a1: 0.95;
-    --bento-avatar-dark-rgb-2: 14 18 44;
-    --bento-avatar-dark-a2: 0.62;
-    --bento-avatar-dark-rgb-3: 5 7 20;
-    --bento-avatar-dark-a3: 0.35;
-    /* Where the fade ramps (e.g. 32% 52% = softer, longer falloff to the right). */
-    --bento-avatar-dark-stop1: 38%;
-    --bento-avatar-dark-stop2: 58%;
-    --bento-avatar-blur: 9px;
 
-    border-color: rgba(170, 188, 245, 0.16);
-    background: linear-gradient(
-      var(--bento-avatar-angle),
-      rgb(var(--bento-avatar-dark-rgb-1) / var(--bento-avatar-dark-a1)) 0%,
-      rgb(var(--bento-avatar-dark-rgb-2) / var(--bento-avatar-dark-a2))
-        var(--bento-avatar-dark-stop1),
-      rgb(var(--bento-avatar-dark-rgb-3) / var(--bento-avatar-dark-a3))
-        var(--bento-avatar-dark-stop2),
-      rgb(0 0 0 / 0) 100%
-    );
-    backdrop-filter: blur(var(--bento-avatar-blur));
-    -webkit-backdrop-filter: blur(var(--bento-avatar-blur));
-    box-shadow:
-      0 14px 38px rgba(0, 0, 0, 0.52),
-      inset 0 0 0 1px rgba(180, 195, 250, 0.08);
-  }
+.surface-glass-bento-avatar {
+  /* Dark mode: 4 stops + “clear” at the end. space-separated RGB, alpha separate.
+   *  • Higher a1 / a2 / a3 = more tint on the art (stronger “card”).
+   *  • Lower a2 / a3 = more of the picture visible in the mid/right.
+   *  • Wider gap between stop1 and stop2 = longer, softer “fade out”. */
+  --bento-avatar-dark-rgb-1: 20 24 50;
+  --bento-avatar-dark-a1: 0.95;
+  --bento-avatar-dark-rgb-2: 14 18 44;
+  --bento-avatar-dark-a2: 0.62;
+  --bento-avatar-dark-rgb-3: 5 7 20;
+  --bento-avatar-dark-a3: 0.35;
+  /* Where the fade ramps (e.g. 32% 52% = softer, longer falloff to the right). */
+  --bento-avatar-dark-stop1: 38%;
+  --bento-avatar-dark-stop2: 58%;
+  --bento-avatar-blur: 9px;
+
+  border-color: rgba(170, 188, 245, 0.16);
+  background: linear-gradient(
+    var(--bento-avatar-angle),
+    rgb(var(--bento-avatar-dark-rgb-1) / var(--bento-avatar-dark-a1)) 0%,
+    rgb(var(--bento-avatar-dark-rgb-2) / var(--bento-avatar-dark-a2))
+      var(--bento-avatar-dark-stop1),
+    rgb(var(--bento-avatar-dark-rgb-3) / var(--bento-avatar-dark-a3))
+      var(--bento-avatar-dark-stop2),
+    rgb(0 0 0 / 0) 100%
+  );
+  backdrop-filter: blur(var(--bento-avatar-blur));
+  -webkit-backdrop-filter: blur(var(--bento-avatar-blur));
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(180, 195, 250, 0.08);
 }
 
 /* Safari-specific fallback: WebKit can over-blur this stacked/composited avatar panel.
@@ -479,32 +471,6 @@ body {
       rgb(5 7 20 / var(--home-avatar-edge-a2)) 96%,
       rgb(5 7 20 / var(--home-avatar-edge-a1)) 100%
     );
-}
-@media (prefers-color-scheme: light) {
-  .home-avatar-edge-scrim {
-    --home-avatar-edge-a1: 0.5;
-    --home-avatar-edge-a2: 0.3;
-    --home-avatar-edge-lr-a1: 0.45;
-    --home-avatar-edge-lr-a2: 0.28;
-    background-image: linear-gradient(
-        90deg,
-        rgb(255 255 255 / var(--home-avatar-edge-lr-a1)) 0%,
-        rgb(255 255 255 / var(--home-avatar-edge-lr-a2)) 3%,
-        rgb(255 255 255 / 0) var(--home-avatar-edge-lr-mid1),
-        rgb(255 255 255 / 0) var(--home-avatar-edge-lr-mid2),
-        rgb(255 255 255 / var(--home-avatar-edge-lr-a2)) 97%,
-        rgb(255 255 255 / var(--home-avatar-edge-lr-a1)) 100%
-      ),
-      linear-gradient(
-        180deg,
-        rgb(255 255 255 / var(--home-avatar-edge-a1)) 0%,
-        rgb(255 255 255 / var(--home-avatar-edge-a2)) 4%,
-        rgb(255 255 255 / 0) var(--home-avatar-edge-mid1),
-        rgb(255 255 255 / 0) var(--home-avatar-edge-mid2),
-        rgb(255 255 255 / var(--home-avatar-edge-a2)) 96%,
-        rgb(255 255 255 / var(--home-avatar-edge-a1)) 100%
-      );
-  }
 }
 
 /* Home bento: small blue “iris + pupil” on me-avatar (position % in HomeBentoStack). */
@@ -825,4 +791,45 @@ body {
   /* WebKit: promote masked subtree so it composites predictably with transforms inside. */
   isolation: isolate;
   transform: translateZ(0);
+}
+
+/* Project demo showcase (ProjectShowcase.tsx): glass window / phone chrome that
+ * sits on the starry sky, with a soft glow tinted by the project's card gradient. */
+.showcase-stage {
+  isolation: isolate;
+}
+.showcase-glow {
+  position: absolute;
+  inset: 8% 6% -4%;
+  z-index: -1;
+  border-radius: 2rem;
+  background: var(--showcase-glow);
+  filter: blur(46px) saturate(1.15);
+  opacity: 0.22;
+  transition: opacity 600ms ease;
+  pointer-events: none;
+}
+.showcase-stage:hover .showcase-glow {
+  opacity: 0.32;
+}
+.showcase-frame {
+  border: 1px solid rgba(170, 188, 245, 0.14);
+  background: rgba(12, 15, 38, 0.72);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(210, 220, 255, 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.showcase-phone {
+  background: linear-gradient(160deg, #2a2f4a 0%, #12152b 45%, #1c2140 100%);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(200, 212, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-glow {
+    transition: none;
+  }
 }

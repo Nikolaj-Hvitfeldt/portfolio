@@ -1,3 +1,55 @@
+/** One item in a demo strip: a looping clip or a still. Paths are under `/public`. */
+export type DemoMedia =
+  | { kind: "video"; mp4: string; webm?: string; poster: string }
+  | { kind: "image"; src: string };
+
+/**
+ * A recorded walkthrough of (part of) a project, shown in the detail view.
+ * Captions and the tab label live in `messages/*.json` →
+ * `Project.<id>.demos.<key>.{label,captions[]}` (captions index-aligned with `media`).
+ */
+export type ProjectDemo = {
+  key: string;
+  /**
+   * `browser` = desktop window chrome, `phone` = device frame for mobile apps,
+   * `bare` = plain glass card for recordings that bring their own framing.
+   */
+  frame: "browser" | "phone" | "bare";
+  /** Text in the fake address bar (browser frame only). Defaults to the project title. */
+  address?: string;
+  /** Native capture size in CSS px; sets the aspect ratio. */
+  width: number;
+  height: number;
+  media: readonly DemoMedia[];
+};
+
+/** Conventional demo folder layout: `/demos/<dir>/hero.{mp4,webm}`, `hero.webp`, `NN.webp`. */
+function recordedDemo(
+  dir: string,
+  opts: Omit<ProjectDemo, "media" | "key"> & { key?: string; stills: number },
+): ProjectDemo {
+  const base = `/demos/${dir}`;
+  return {
+    key: opts.key ?? "app",
+    frame: opts.frame,
+    address: opts.address,
+    width: opts.width,
+    height: opts.height,
+    media: [
+      {
+        kind: "video",
+        mp4: `${base}/hero.mp4`,
+        webm: `${base}/hero.webm`,
+        poster: `${base}/hero.webp`,
+      },
+      ...Array.from({ length: opts.stills }, (_, i) => ({
+        kind: "image" as const,
+        src: `${base}/${String(i + 1).padStart(2, "0")}.webp`,
+      })),
+    ],
+  };
+}
+
 export type Project = {
   id: ProjectId;
   /** Public repository or primary project URL. */
@@ -30,6 +82,8 @@ export type Project = {
   };
   /** Stable semantic status used for UI styling (locale-agnostic). */
   status: ProjectStatus;
+  /** Recorded demos; more than one renders as tabs (e.g. web app + companion). */
+  demos?: readonly ProjectDemo[];
 };
 
 export const PROJECT_IDS = [
@@ -37,7 +91,6 @@ export const PROJECT_IDS = [
   "quartermark",
   "yeetcraft",
   "lineup",
-  "memoir",
   "bookspace",
 ] as const;
 
@@ -62,9 +115,12 @@ export const PROJECTS: readonly Project[] = [
     stackTheme: {
       textTone: "onLight",
       gradient:
-        "linear-gradient(102deg, #9d174d 0%, #db2777 24%, #f472b6 44%, #f896be 60%, #fdf2f8 100%)",
+        "linear-gradient(102deg, #1b1310 0%, #3a2a22 20%, #7a4e2e 40%, #e7a660 62%, #f1e4d1 84%, #faf3e8 100%)",
     },
     status: "deployed",
+    demos: [
+      recordedDemo("amori", { frame: "phone", width: 390, height: 844, stills: 4 }),
+    ],
   },
   {
     id: "quartermark",
@@ -88,19 +144,23 @@ export const PROJECTS: readonly Project[] = [
         "linear-gradient(102deg, #1e1b4b 0%, #3b1f7a 16%, #5b21b6 32%, #7041f4 52%, #c4b5fd 80%, #faf5ff 100%)",
     },
     status: "deployed",
+    demos: [
+      recordedDemo("quartermark", { frame: "bare", width: 1280, height: 800, stills: 4 }),
+    ],
   },
   {
     id: "yeetcraft",
     href: "https://github.com/Nikolaj-Hvitfeldt/Yeetcraft",
     tags: [
-      "Kotlin",
-      "Ktor",
+      "Go",
       "React",
       "TypeScript",
       "Vite",
       "PostgreSQL",
       "Supabase",
       "Tailwind",
+      "Wails",
+      "SQLite",
     ],
     iconSrc: "/yeetcraft-icon.avif",
     icon: "🎮",
@@ -110,6 +170,23 @@ export const PROJECTS: readonly Project[] = [
         "linear-gradient(102deg, #365314 0%, #4d7c0f 22%, #84cc16 44%, #c9dc7b 64%, #f7fee7 100%)",
     },
     status: "wip",
+    demos: [
+      recordedDemo("yeetcraft", {
+        key: "web",
+        frame: "browser",
+        address: "yeetcraft · Hall of Shame",
+        width: 1280,
+        height: 800,
+        stills: 4,
+      }),
+      recordedDemo("yeetcraft-companion", {
+        key: "companion",
+        frame: "bare",
+        width: 1280,
+        height: 800,
+        stills: 3,
+      }),
+    ],
   },
   {
     id: "lineup",
@@ -134,28 +211,9 @@ export const PROJECTS: readonly Project[] = [
         "linear-gradient(102deg, #3b0764 0%, #6d28d9 26%, #7c3aed 42%, #9f52f2 58%, #ede9fe 88%, #faf5ff 100%)",
     },
     status: "notDeployed",
-  },
-  {
-    id: "memoir",
-    href: "https://github.com/Pinnaacle/memoir",
-    tags: [
-      "Expo",
-      "React Native",
-      "TypeScript",
-      "Supabase",
-      "TanStack",
-      "Zod",
-      "Zustand",
+    demos: [
+      recordedDemo("lineup", { frame: "phone", width: 390, height: 844, stills: 4 }),
     ],
-    iconSrc: "/memoir-icon.avif",
-    iconScale: 1.32,
-    icon: "📘",
-    stackTheme: {
-      textTone: "onLight",
-      gradient:
-        "linear-gradient(102deg, #44403c 0%, #78716c 20%, #a8a29e 42%, #d6d3d1 64%, #f3e5cf 82%, #fafaf9 100%)",
-    },
-    status: "notDeployed",
   },
   {
     id: "bookspace",
@@ -179,6 +237,9 @@ export const PROJECTS: readonly Project[] = [
         "linear-gradient(102deg, #431407 0%, #9a3412 22%, #c2410c 42%, #fdba74 68%, #fff7ed 100%)",
     },
     status: "notDeployed",
+    demos: [
+      recordedDemo("bookspace", { frame: "phone", width: 390, height: 844, stills: 4 }),
+    ],
   },
 ] as const;
 
