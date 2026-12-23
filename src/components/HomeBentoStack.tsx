@@ -140,6 +140,8 @@ type HomeBentoStackProps = {
   children: ReactNode;
   /** From parent: disables eye motion to align with other motion prefs. */
   reduceMotion: boolean;
+  /** Sections the top/bottom card morph into (see useViewNavigation). */
+  viewCards: readonly [string, string];
 };
 
 const AVATAR_WIDTH_CLASS =
@@ -152,6 +154,7 @@ const AVATAR_WIDTH_CLASS =
 export function HomeBentoStack({
   children,
   reduceMotion,
+  viewCards,
 }: HomeBentoStackProps) {
   const prefersReducedMotion = useReducedMotion();
   const eyesOff = reduceMotion || prefersReducedMotion;
@@ -428,6 +431,7 @@ export function HomeBentoStack({
         return (
           <div
             key={index}
+            data-view-card={viewCards[index]}
             className={`relative z-10 flex min-h-0 w-full flex-1 overflow-hidden ${
               isTop
                 ? "rounded-t-2xl rounded-b-none"

@@ -62,61 +62,14 @@ body {
   transform: translateZ(0);
 }
 
-@keyframes about-bg-drift-a {
-  0% {
-    transform: translate3d(calc(var(--bg-parallax-x, 0px) * -0.32), calc(var(--bg-parallax-y, 0px) * -0.26), 0) scale(1);
-    opacity: 0.32;
-  }
-  50% {
-    transform: translate3d(calc(var(--bg-parallax-x, 0px) * 0.42), calc(var(--bg-parallax-y, 0px) * 0.28), 0) scale(1.05);
-    opacity: 0.42;
-  }
-  100% {
-    transform: translate3d(calc(var(--bg-parallax-x, 0px) * -0.32), calc(var(--bg-parallax-y, 0px) * -0.26), 0) scale(1);
-    opacity: 0.32;
-  }
-}
-
-@keyframes about-bg-drift-b {
-  0% {
-    transform: translate3d(calc(var(--bg-parallax-x, 0px) * 0.24), calc(var(--bg-parallax-y, 0px) * 0.2), 0) scale(1);
-    opacity: 0.2;
-  }
-  50% {
-    transform: translate3d(calc(var(--bg-parallax-x, 0px) * -0.36), calc(var(--bg-parallax-y, 0px) * -0.24), 0) scale(1.06);
-    opacity: 0.3;
-  }
-  100% {
-    transform: translate3d(calc(var(--bg-parallax-x, 0px) * 0.24), calc(var(--bg-parallax-y, 0px) * 0.2), 0) scale(1);
-    opacity: 0.2;
-  }
-}
-
-.about-bg-motion {
-  --bg-parallax-x: 0px;
-  --bg-parallax-y: 0px;
-}
-
-.about-bg-layer {
-  position: absolute;
-  inset: -12%;
-  pointer-events: none;
-  will-change: transform, opacity;
-  mix-blend-mode: screen;
-}
-
-.about-bg-layer--one {
+/* Faint colour over the sky image. Still on purpose: animating full-screen layers
+ * kept the GPU compositing every frame. The movement comes from StarField. */
+.about-bg-glow {
   background:
-    radial-gradient(circle at 28% 24%, rgba(122, 102, 255, 0.26), transparent 42%),
-    radial-gradient(circle at 72% 68%, rgba(73, 161, 255, 0.2), transparent 44%);
-  animation: about-bg-drift-a 20s ease-in-out infinite;
-}
-
-.about-bg-layer--two {
-  background:
-    radial-gradient(circle at 60% 24%, rgba(139, 179, 255, 0.18), transparent 38%),
-    radial-gradient(circle at 20% 76%, rgba(173, 126, 255, 0.16), transparent 40%);
-  animation: about-bg-drift-b 26s ease-in-out infinite;
+    radial-gradient(circle at 28% 24%, rgba(122, 102, 255, 0.1), transparent 42%),
+    radial-gradient(circle at 72% 68%, rgba(73, 161, 255, 0.07), transparent 44%),
+    radial-gradient(circle at 60% 24%, rgba(139, 179, 255, 0.05), transparent 38%),
+    radial-gradient(circle at 20% 76%, rgba(173, 126, 255, 0.04), transparent 40%);
 }
 
 .no-scrollbar {
@@ -138,13 +91,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-bg-layer--one,
-  .about-bg-layer--two {
-    animation: none;
-    transform: none;
-    opacity: 0.2;
-  }
-
   .project-stack-icon-tile {
     box-shadow:
       0 1px 0 0 rgb(0 0 0 / 0.35),
@@ -177,62 +123,6 @@ body {
 
 .projects-card-scrollport::-webkit-scrollbar-thumb {
   background-color: rgba(228, 228, 231, 0.35);
-}
-
-/* Dark-mode starry background anchored by the starry-night.avif image.
- * The image is rendered in PortfolioPage; this file owns the shooting-star
- * streak animation that is randomly spawned on top of the sky.
- *
- * The streak element is pinned at its tail (transform-origin: 0 50%) and
- * rotated so its local +x axis points along the fall direction. During the
- * animation it `scaleX` from 0 → 1: the tail stays put while the bright
- * head travels outward, leaving the gradient trail behind it. The whole
- * thing fades to zero before the animation ends, so the trail fizzles
- * rather than snapping off. */
-@keyframes shooting-star-travel {
-  0% {
-    transform: rotate(var(--shoot-angle, 42deg)) scaleX(0);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.9;
-  }
-  55% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: rotate(var(--shoot-angle, 42deg)) scaleX(1);
-    opacity: 0;
-  }
-}
-
-.shooting-star {
-  position: absolute;
-  height: 1.5px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.35) 55%,
-    rgba(255, 248, 228, 1) 100%
-  );
-  box-shadow:
-    0 0 5px rgba(255, 248, 228, 0.7),
-    0 0 12px rgba(180, 170, 255, 0.35);
-  transform-origin: 0 50%;
-  pointer-events: none;
-  will-change: transform, opacity;
-  animation-name: shooting-star-travel;
-  animation-timing-function: cubic-bezier(0.18, 0.65, 0.32, 1);
-  animation-fill-mode: forwards;
-  animation-iteration-count: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .shooting-star {
-    animation: none;
-    display: none;
-  }
 }
 
 /* Shared glass surface used across cards, sections, and the nav dock.
@@ -831,5 +721,66 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .showcase-glow {
     transition: none;
+  }
+}
+
+/* The glass panel that grows from a home card to the full screen and back. It sits
+ * above the sky and below all content, and is moved by useViewNavigation.ts. The
+ * radius and border are oversized because the panel is scaled down to card size. */
+.view-morph {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  border-radius: 3rem;
+  background: rgba(22, 27, 62, 0.9);
+  box-shadow: inset 0 0 0 3px rgba(170, 188, 245, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+[data-deep-link] .view-home {
+  visibility: hidden;
+}
+
+/* First-visit entrance, under a second in total. `data-intro` is set before first
+ * paint in [locale]/layout.tsx. Only translate: HomeBentoStack measures its cards. */
+.intro-word {
+  display: inline-block;
+}
+[data-intro] .intro-word {
+  animation: intro-word 460ms calc(var(--intro-index) * 80ms)
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-intro] .intro-headline {
+  animation: intro-rise 400ms 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-intro] .home-grid > * {
+  animation: intro-rise 460ms 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-intro] .home-grid > :nth-child(2) {
+  animation-delay: 410ms;
+}
+[data-intro] .home-grid > :nth-child(3) {
+  animation-delay: 480ms;
+}
+@keyframes intro-word {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-intro] .intro-word,
+  [data-intro] .intro-headline,
+  [data-intro] .home-grid > * {
+    animation: none;
   }
 }

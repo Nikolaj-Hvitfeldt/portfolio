@@ -1,14 +1,14 @@
 "use client";
 
 import {
-  useEffect,
+  Fragment,
   useRef,
-  useState,
+  type CSSProperties,
   type MouseEvent,
   type ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { AboutSection } from "@/components/AboutSection";
@@ -21,24 +21,12 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ProjectCarousel } from "@/components/ProjectCarousel";
 import { ProjectsStack } from "@/components/ProjectsStack";
 import { HomeBentoStack } from "@/components/HomeBentoStack";
-import { ShootingStars } from "@/components/ShootingStars";
-import { SideNav, type View } from "@/components/SideNav";
+import { SideNav } from "@/components/SideNav";
+import { StarField } from "@/components/StarField";
+import { useViewNavigation } from "@/hooks/useViewNavigation";
 import { fontDisplay, fontSans } from "@/lib/fonts";
 import { PROJECTS } from "@/lib/projects";
 import { SITE } from "@/lib/site";
-
-function parseHash(hash: string): View {
-  const value = hash.replace("#", "").toLowerCase();
-  if (
-    value === "about" ||
-    value === "projects" ||
-    value === "experience" ||
-    value === "contact"
-  ) {
-    return value;
-  }
-  return "home";
-}
 
 export function PortfolioPage() {
   const pathname = usePathname();
@@ -48,53 +36,9 @@ export function PortfolioPage() {
   const tWork = useTranslations("WorkExperience");
   const tContact = useTranslations("Contact");
 
-  const [view, setView] = useState<View>("home");
   const reduceMotion = useReducedMotion();
-  const backgroundFxRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onHashChange = () => setView(parseHash(window.location.hash));
-    onHashChange();
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
-
-  useEffect(() => {
-    if (reduceMotion) {
-      return;
-    }
-    const onPointerMove = (event: PointerEvent) => {
-      const el = backgroundFxRef.current;
-      if (!el) {
-        return;
-      }
-      const nx =
-        window.innerWidth > 0 ? event.clientX / window.innerWidth : 0.5;
-      const ny =
-        window.innerHeight > 0 ? event.clientY / window.innerHeight : 0.5;
-      const px = (nx - 0.5) * 18;
-      const py = (ny - 0.5) * 12;
-      el.style.setProperty("--bg-parallax-x", `${px.toFixed(2)}px`);
-      el.style.setProperty("--bg-parallax-y", `${py.toFixed(2)}px`);
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onPointerMove);
-  }, [reduceMotion]);
-
-  const navigateTo = (nextView: View) => {
-    if (nextView === "home") {
-      window.history.pushState(
-        null,
-        "",
-        `${window.location.pathname}${window.location.search}`,
-      );
-      setView("home");
-      return;
-    }
-
-    window.location.hash = nextView;
-  };
+  const panelRef = useRef<HTMLDivElement>(null);
+  const { view, navigateTo } = useViewNavigation(!!reduceMotion, panelRef);
 
   const goHome = (e: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -122,23 +66,24 @@ export function PortfolioPage() {
       }
     >
       <div
-        ref={backgroundFxRef}
         aria-hidden
-        className="about-bg-motion pointer-events-none fixed inset-0 z-0 hidden overflow-hidden dark:block"
+        className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden dark:block"
       >
         <Image
           src="/starry-night.avif"
           alt=""
           fill
+          preload
           sizes="100vw"
-          className="object-cover opacity-90"
+          className="object-cover opacity-45"
         />
-        <div className="about-bg-layer about-bg-layer--one" />
-        <div className="about-bg-layer about-bg-layer--two" />
+        <div className="about-bg-glow absolute inset-0" />
         <div className="absolute inset-0 bg-linear-to-b from-[#05071a]/40 via-[#05071a]/20 to-[#05071a]/75" />
         <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_40%,transparent_0%,rgba(5,7,26,0.55)_100%)]" />
-        <ShootingStars disabled={!!reduceMotion} />
+        <StarField still={!!reduceMotion} />
       </div>
+
+      <div ref={panelRef} aria-hidden className="view-morph" />
 
       <SideNav currentView={view} onNavigate={navigateTo} />
 
@@ -165,10 +110,20 @@ export function PortfolioPage() {
             <h1
               className={`font-bento-serif ${fontDisplay.className} text-center text-3xl font-bold leading-[1.05] tracking-tight transition-opacity group-hover:opacity-90 sm:text-4xl md:text-5xl lg:text-6xl`}
             >
-              {SITE.name}
+              {SITE.name.split(" ").map((word, i) => (
+                <Fragment key={word}>
+                  {i > 0 ? " " : null}
+                  <span
+                    className="intro-word"
+                    style={{ "--intro-index": i } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                </Fragment>
+              ))}
             </h1>
             <h2
-              className={`${fontSans.className} mt-1.5 text-center text-xs font-normal text-zinc-600 dark:text-zinc-400 sm:text-sm md:text-base`}
+              className={`intro-headline ${fontSans.className} mt-1.5 text-center text-xs font-normal text-zinc-600 dark:text-zinc-400 sm:text-sm md:text-base`}
             >
               {tHero("headline")}
             </h2>
@@ -176,11 +131,9 @@ export function PortfolioPage() {
         </section>
 
         <div className="contents">
-          <AnimatePresence mode="wait" initial={false}>
             {view === "about" ? (
               <ViewPanel
                 key="about"
-                reduceMotion={!!reduceMotion}
                 className="flex w-full min-w-0 flex-1 flex-col"
               >
                 <AboutSection />
@@ -190,7 +143,6 @@ export function PortfolioPage() {
             {view === "projects" ? (
               <ViewPanel
                 key="projects"
-                reduceMotion={!!reduceMotion}
                 className="flex w-full min-w-0 min-h-0 flex-1 flex-col overflow-hidden"
               >
                 <div
@@ -204,25 +156,28 @@ export function PortfolioPage() {
             ) : null}
 
             {view === "experience" ? (
-              <ViewPanel key="experience" reduceMotion={!!reduceMotion}>
+              <ViewPanel key="experience">
                 <ExperienceSection />
               </ViewPanel>
             ) : null}
 
             {view === "contact" ? (
-              <ViewPanel key="contact" reduceMotion={!!reduceMotion}>
+              <ViewPanel key="contact">
                 <ContactSection />
               </ViewPanel>
             ) : null}
 
             {view === "home" ? (
-              <ViewPanel key="home" reduceMotion={!!reduceMotion}>
+              <div key="home" className="view-home">
                 <Container
                   maxWidthClass="max-w-6xl"
                   className="mt-2 pt-0 pb-8 sm:mt-4 sm:pb-10 md:mt-6 md:pb-12"
                 >
-                  <div className="grid min-h-0 gap-3 md:grid-cols-3 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]">
-                    <HomeBentoStack reduceMotion={!!reduceMotion}>
+                  <div className="home-grid grid min-h-0 gap-3 md:grid-cols-3 md:grid-rows-[minmax(0,1fr)_minmax(0,1fr)]">
+                    <HomeBentoStack
+                      reduceMotion={!!reduceMotion}
+                      viewCards={["about", "experience"]}
+                    >
                       <HomeTile
                         icon={
                           <UserOutlineIcon className="h-10 w-10 sm:h-11 sm:w-11" />
@@ -244,6 +199,7 @@ export function PortfolioPage() {
                     </HomeBentoStack>
 
                     <Block
+                      viewCard="projects"
                       variant="bento"
                       onClick={() => navigateTo("projects")}
                       className="home-card-shell group/projects h-full min-h-[clamp(18rem,36vh,26rem)] md:col-start-2 md:row-span-2 md:row-start-1"
@@ -271,6 +227,7 @@ export function PortfolioPage() {
                     </Block>
 
                     <Block
+                      viewCard="contact"
                       variant="bento"
                       onClick={() => navigateTo("contact")}
                       className="home-card-shell group/contact h-full min-h-[clamp(18rem,36vh,26rem)] min-w-0 md:col-start-3 md:row-span-2 md:row-start-1"
@@ -296,39 +253,23 @@ export function PortfolioPage() {
                     </Block>
                   </div>
                 </Container>
-              </ViewPanel>
+              </div>
             ) : null}
-          </AnimatePresence>
         </div>
       </main>
     </div>
   );
 }
 
+/** Section shell that the matching home card morphs into (see useViewNavigation). */
 function ViewPanel({
   children,
-  reduceMotion,
-  className,
+  className = "",
 }: {
   children: ReactNode;
-  reduceMotion: boolean;
   className?: string;
 }) {
-  if (reduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={`view-panel ${className}`}>{children}</div>;
 }
 
 function HomeTile({

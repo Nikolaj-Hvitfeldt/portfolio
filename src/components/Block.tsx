@@ -6,6 +6,8 @@ type BlockProps = {
   onClick?: () => void;
   /** `bento` = home grid; `bentoAvatar` = same with a clearer right edge for the split avatar. */
   variant?: "default" | "bento" | "bentoAvatar";
+  /** Section this card morphs into when opened (see useViewNavigation). */
+  viewCard?: string;
 };
 
 export function Block({
@@ -13,6 +15,7 @@ export function Block({
   className,
   onClick,
   variant = "default",
+  viewCard,
 }: BlockProps) {
   const extra = className ? ` ${className}` : "";
   const surface =
@@ -26,6 +29,7 @@ export function Block({
     return (
       <button
         type="button"
+        data-view-card={viewCard}
         onClick={onClick}
         className={`${surface} surface-glass-hover block w-full p-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 motion-reduce:transition-none sm:p-6 dark:focus-visible:ring-zinc-500${extra}`}
       >
