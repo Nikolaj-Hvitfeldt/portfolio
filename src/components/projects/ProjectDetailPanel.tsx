@@ -7,6 +7,7 @@ import type { RefObject, ReactNode } from "react";
 import { fontDisplay, fontSans } from "@/lib/fonts";
 import { projectFeatureListFromMessages, projectStatusBadgeClass } from "@/lib/projectContent";
 import type { Project } from "@/lib/projects";
+import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 import { techTagIconForLabel } from "@/lib/techTagIcons";
 
 function HighlightSpotIcon() {
@@ -196,6 +197,11 @@ export function ProjectDetailPanel({
             aria-label={title}
             aria-hidden={detailsHidden ? true : undefined}
           >
+            {project.demos?.length ? (
+              <div className={`mx-auto mb-8 w-full min-w-0 ${detailGridMaxClass}`}>
+                <ProjectShowcase project={project} title={title} />
+              </div>
+            ) : null}
             <div
               className={`mx-auto grid w-full min-w-0 ${detailGridMaxClass} gap-6 sm:grid-cols-1 md:grid-cols-2 md:gap-7 md:gap-x-9`}
             >

@@ -135,21 +135,39 @@
       "next": "Next",
       "viewSource": "View source",
       "openLive": "Open live",
-      "openLink": "Open"
+      "openLink": "Open",
+      "demo": "Demo",
+      "expand": "View full screen",
+      "close": "Close",
+      "previous": "Previous",
+      "nextMedia": "Next"
     },
     "amori": {
       "title": "Amori",
-      "description": "Journal for tracking relationship milestones and memories.",
-      "longAbout": "A private journaling app for documenting relationship moments, special dates, and shared milestones with photos.\n\nBuilt with an Expo/React Native frontend and a NestJS API backed by Supabase (PostgreSQL + storage), with a strong focus on native-like feel and smooth interactions.",
+      "description": "A shared, scrapbook-style journal for a relationship’s story.",
+      "longAbout": "A shared journal for a couple’s story: everyday moments, dates and milestones, laid out like a candlelit scrapbook. An “Our story” timeline counts the days together, and every photo ends up on a memory wall of taped polaroids.\n\nBuilt with Expo/React Native (iOS, Android and web) on a NestJS API backed by Supabase PostgreSQL and storage. A late-2026 redesign gave it its own visual identity, cocoa, cream paper and candle amber, with Reanimated-driven details like polaroids that slowly develop.",
       "features": [
-        "Dedicated flows for moments, dates, and milestones",
-        "Image upload pipeline with compression and thumbnail generation",
-        "Cross-platform Expo app (iOS, Android, and web)",
-        "Supabase-backed PostgreSQL and storage through a NestJS API"
+        "“Our story” timeline with a days-together counter",
+        "Memory wall of polaroids with a develop animation and lightbox",
+        "Dedicated flows for moments, dates (with mood and highlights) and milestones",
+        "Image pipeline with compression and thumbnails on Supabase storage",
+        "Offline cache of the journal, plus a mock mode for working without a backend"
       ],
-      "infoYear": "2024",
+      "infoYear": "2025–2026",
       "infoStatus": "Deployed",
-      "infoNext": "Refine timeline and memory-wall UX"
+      "infoNext": "More journal prompts and printable yearly recaps",
+      "demos": {
+        "app": {
+          "label": "App",
+          "captions": [
+            "Story, dates and the memory wall",
+            "Our story: 1,344 days, one timeline",
+            "Every date with mood, place and highlights",
+            "Memory wall of taped polaroids",
+            "Milestones from first meeting to engagement"
+          ]
+        }
+      }
     },
     "quartermark": {
       "title": "QuarterMark",
@@ -163,49 +181,82 @@
       ],
       "infoYear": "2025",
       "infoStatus": "Deployed",
-      "infoNext": "Polish balancing and pacing between mini-games"
+      "infoNext": "Polish balancing and pacing between mini-games",
+      "demos": {
+        "app": {
+          "label": "Party game",
+          "captions": [
+            "Four players join and play a live round",
+            "New Year’s Eve party game, hosted on the TV",
+            "Players join live with a room code",
+            "Question on the TV, answers on the phones",
+            "Instant reveal with speed-bonus scoring"
+          ]
+        }
+      }
     },
     "yeetcraft": {
       "title": "Yeetcraft",
       "description": "Leaderboard tracker for friendly banter. Tracks mistakes across a friend group.",
-      "longAbout": "A web app for tracking who dies the most when gaming with friends, including how, when, and why. Basically a way to turn banter into stats.\n\nBuilt to be quick to update mid-game, and surprisingly tricky to keep consistent once people start arguing about what actually happened.",
+      "longAbout": "A season-aware Hall of Shame for our World of Warcraft Mythic+ group: who died the most, who got yeeted, by which boss, and in which dungeon. Basically a way to turn banter into stats.\n\nThe Yeetcraft Companion is a Windows desktop app (Go + Wails) that tails the combat log while we play, detects deaths of tracked characters, ranks the likely cause and uploads them through Yeetcraft’s versioned ingest API, so nobody has to type scores mid-key. Raw logs and names never leave the machine.",
       "features": [
-        "Mistake feed and leaderboard flow for friend sessions",
-        "Layered Kotlin backend (routes, controllers, services, repositories)",
-        "React + Vite frontend with simple API-driven fetch flow",
-        "Supabase PostgreSQL integration with plain SQL persistence"
+        "Seasonal Hall of Shame with kings of deaths and yeets",
+        "Player profiles with nemesis dungeon and boss, achievements and run history",
+        "Go API (chi + pgx) on PostgreSQL with an offline write outbox in the PWA",
+        "Desktop companion: combat-log tailing, death detection and idempotent uploads",
+        "Versioned companion ingest contract, plus a review page to reclassify deaths"
       ],
       "infoYear": "2026",
       "infoStatus": "Work in progress",
-      "infoNext": "Add CRUD endpoints and richer leaderboard stats"
+      "infoNext": "Clean-machine installer test for the companion and enabling uploads in production",
+      "demos": {
+        "web": {
+          "label": "Web app",
+          "captions": [
+            "Hall of Shame, player profiles and Murder Row",
+            "Season Hall of Shame with crowned leaders",
+            "Player profile: nemesis dungeon and boss",
+            "Dungeon page with lore and blame cards",
+            "Companion-fed death feed with killers"
+          ]
+        },
+        "companion": {
+          "label": "Companion",
+          "captions": [
+            "New deaths captured, synced and reviewed",
+            "Capture and sync health at a glance",
+            "Reviewing a session: possible yeet flagged",
+            "Uploaded deaths live on Yeetcraft"
+          ]
+        }
+      }
     },
     "lineup": {
       "title": "LineUp",
       "description": "Social + marketplace platform for freelance musicians.",
-      "longAbout": "A social + marketplace platform for musicians to connect, collaborate, and find opportunities. Built as a study group project with a full-stack architecture split between a Next.js frontend and a Node/Express API.\n\nSupabase handles PostgreSQL, auth, storage, and realtime messaging flows, while TypeScript and TanStack patterns keep the codebase consistent across features.",
+      "longAbout": "A mobile-first social platform where musicians find each other: post notes and artwork, put out collaboration requests (paid or unpaid), browse local services and chat in real time. Built as a study group project with a Next.js frontend and a Node/Express API.\n\nThe API is typed end to end: tsoa generates Swagger docs and the OpenAPI types the frontend calls through openapi-fetch. Supabase handles PostgreSQL, auth, storage and realtime chat.",
       "features": [
-        "Profile and discovery for musicians and bookers",
-        "Supabase-backed data and Realtime for modern UX",
-        "TanStack-based client architecture",
-        "Responsive, Tailwind-styled interface"
+        "Feed with stories, notes, artwork and collaboration requests",
+        "Real-time one-to-one and group chat",
+        "Musician profiles with goals, collaborations and reviews",
+        "Services directory for studios, teachers and other providers",
+        "Typed API contract with tsoa, Swagger and generated client types"
       ],
       "infoYear": "2025",
       "infoStatus": "Not deployed",
-      "infoNext": "Tighten profile discovery"
-    },
-    "memoir": {
-      "title": "Memoir",
-      "description": "Shared journaling app for moments, events, and chapters.",
-      "longAbout": "A shared journaling app for capturing memories across groups like family, friends, or partners. Built with Expo Router and React Native, with Supabase-backed data and a mobile-first UI.\n\nThe focus is on keeping everyday journaling flows simple while still supporting richer entries through dedicated chapter, event, and moment forms.",
-      "features": [
-        "Dedicated flows for chapters, events, and moments",
-        "Sign-in/sign-up authentication screens",
-        "Typed form + validation stack with TanStack Form and Zod",
-        "Local app state and caching with Zustand + TanStack Query"
-      ],
-      "infoYear": "2026",
-      "infoStatus": "Not deployed",
-      "infoNext": "Project completed for studies"
+      "infoNext": "Tighten profile discovery",
+      "demos": {
+        "app": {
+          "label": "App",
+          "captions": [
+            "Feed, chat and profile in one loop",
+            "Stories, collab requests and a lively feed",
+            "Real-time chats between musicians",
+            "Musician profiles with goals and reviews",
+            "Posts with artwork, likes and comments"
+          ]
+        }
+      }
     },
     "bookspace": {
       "title": "BookSpace",
@@ -219,7 +270,19 @@
       ],
       "infoYear": "2026",
       "infoStatus": "Not deployed",
-      "infoNext": "Project completed for studies"
+      "infoNext": "Project completed for studies",
+      "demos": {
+        "app": {
+          "label": "App",
+          "captions": [
+            "Reviewing a book, end to end",
+            "Personal home feed with reading progress",
+            "Book details with rating, genre and pages",
+            "Community reviews with helpful votes",
+            "Progress across current reads"
+          ]
+        }
+      }
     },
     "contactCta": {
       "title": "New Project",

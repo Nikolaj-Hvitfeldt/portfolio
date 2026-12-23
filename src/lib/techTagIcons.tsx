@@ -74,6 +74,7 @@ const TAG_LOGOS: Record<string, { src: string; alt: string }> = {
   signalr: { src: "/tech-icons/signalR-logo.jpeg", alt: "SignalR" },
   realtime: { src: "/tech-icons/realtime-logo.avif", alt: "Realtime" },
   kotlin: { src: "/tech-icons/kotlin-logo.svg", alt: "Kotlin" },
+  go: { src: "/tech-icons/go-logo.svg", alt: "Go" },
   figma: { src: "/tech-icons/figma-logo.svg", alt: "Figma" },
   vercel: { src: "/tech-icons/vercel-logo.svg", alt: "Vercel" },
   github: { src: "/tech-icons/github-logo-black.svg", alt: "GitHub" },
